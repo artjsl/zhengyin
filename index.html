@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<title>正音鏡</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: clinic worksheet — drill index on the left, one practice card + diagnosis sheets on the right */
+:root{
+  --paper:#F2F4F6; --surface:#FFFFFF; --ink:#18212B; --muted:#5A6775; --line:#D3D9E0;
+  --accent:#2B47B0; --accent-soft:#E3E8F8; --ok:#17866A; --ok-soft:rgba(23,134,106,.18);
+  --bad:#C4432B; --bad-soft:rgba(196,67,43,.14); --cavity:#E7EDF4; --tooth:#FFFFFF; --velum:#C98B8B;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-disp:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1319; --surface:#151C24; --ink:#E5EAF0; --muted:#94A1AE; --line:#29343F;
+  --accent:#93A6FF; --accent-soft:#1F2A4A; --ok:#4FC9A0; --ok-soft:rgba(79,201,160,.20);
+  --bad:#F27D64; --bad-soft:rgba(242,125,100,.16); --cavity:#1B2531; --tooth:#D9DEE4; --velum:#B27A7A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1319; --surface:#151C24; --ink:#E5EAF0; --muted:#94A1AE; --line:#29343F;
+  --accent:#93A6FF; --accent-soft:#1F2A4A; --ok:#4FC9A0; --ok-soft:rgba(79,201,160,.20);
+  --bad:#F27D64; --bad-soft:rgba(242,125,100,.16); --cavity:#1B2531; --tooth:#D9DEE4; --velum:#B27A7A; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-disp);font-size:30px;margin:0;letter-spacing:.06em}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:999px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.drills{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:860px){aside.drills{position:static}}
+.lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0}
+.cat{border-top:1px solid var(--line);padding-top:10px}
+.cat h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.cat h3 small{color:var(--muted);font-weight:400;font-family:var(--f-mono);font-size:11px}
+.items{display:flex;flex-wrap:wrap;gap:6px}
+.items button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 9px;font-size:14px}
+.items button:hover{border-color:var(--accent)}
+.items button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.custom{display:flex;gap:6px}
+.custom input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.weak{display:flex;flex-wrap:wrap;gap:6px}
+.weak span{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--bad-soft);color:var(--bad)}
+main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.practice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center}
+@media (max-width:600px){.practice{grid-template-columns:minmax(0,1fr)}}
+.target{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:flex-end}
+.syl{display:flex;flex-direction:column;align-items:center;min-width:2.2em}
+.syl .py{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.syl .ch{font-family:var(--f-disp);font-size:44px;line-height:1.15}
+.syl.punct .ch{color:var(--muted)}
+.trap{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.trap b{color:var(--bad);font-weight:500}
+.mic{display:flex;flex-direction:column;align-items:center;gap:8px}
+.recbtn{width:92px;height:92px;border-radius:50%;border:0;background:var(--bad);color:#fff;display:grid;place-items:center;position:relative;box-shadow:0 6px 18px var(--bad-soft)}
+.recbtn svg{width:36px;height:36px}
+.recbtn.on::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--bad);animation:ring 1.3s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}
+.mic small{color:var(--muted);font-size:12px}
+.status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+.status .live{color:var(--ink);font-size:16px}
+.alert{grid-column:1/-1;border:1px solid var(--bad);background:var(--bad-soft);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;margin:0}
+.alert b{color:var(--bad)}
+.pill{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);font-family:var(--f-mono)}
+.tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+details.manual{grid-column:1/-1;font-size:13px}
+details.manual summary{cursor:pointer;color:var(--muted)}
+details.manual .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+details.manual input[type=text]{flex:1;min-width:160px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-h h2{margin:0;font-size:18px}
+.score{font-family:var(--f-mono);font-size:28px;font-weight:600}
+.sample{font-size:11px;letter-spacing:.1em;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:2px 8px;font-weight:700}
+.heard{font-size:14px;color:var(--muted);margin:0 0 12px}
+.heard b{color:var(--ink);font-weight:500;font-size:17px}
+.align{display:flex;flex-wrap:wrap;gap:6px;overflow-x:auto}
+.al{border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center;min-width:58px}
+.al .c{font-family:var(--f-disp);font-size:24px;line-height:1.2}
+.al .p{font-family:var(--f-mono);font-size:12px}
+.al .h{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);margin-top:4px;padding-top:2px;font-family:var(--f-mono)}
+.al.ok{border-color:var(--ok);background:var(--ok-soft)}
+.al.bad{border-color:var(--bad);background:var(--bad-soft)}
+.al.bad .h{color:var(--bad)}
+.al.miss{border-style:dashed}
+.pitchbox{position:relative}
+canvas#pitch{width:100%;height:190px;display:block;border-radius:8px;background:var(--paper)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.dx{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.dx>header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);border-left:5px solid var(--bad)}
+.dx>header h3{margin:0;font-size:17px}
+.kind{font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:4px;padding:2px 8px;background:var(--bad-soft);color:var(--bad)}
+.acc{font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.pair{font-family:var(--f-mono);font-size:14px;margin-left:auto}
+.pair .w{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1px}
+.pair .r{color:var(--ok);font-weight:600}
+.dx-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.figs{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--paper);border-radius:10px;padding:10px;min-width:0}
+figure .ft{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.sw{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:4px}
+.sw.ok{border-color:var(--ok)} .sw.bad{border-color:var(--bad);border-top-style:dashed}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cmp th,table.cmp td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp thead th{font-size:11px;letter-spacing:.1em;color:var(--muted)}
+table.cmp td.w{color:var(--bad)} table.cmp td.r{color:var(--ok)}
+table.cmp .m{font-family:var(--f-mono)}
+.tblwrap{overflow-x:auto}
+.how{margin:0;max-width:68ch}
+.tip{margin:0;max-width:68ch;background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.tip b{color:var(--accent)}
+.dx-actions{display:flex;flex-wrap:wrap;gap:8px}
+.allgood{display:flex;gap:12px;align-items:center;padding:16px;border-radius:12px;background:var(--ok-soft);color:var(--ok);font-weight:500}
+.note{font-size:12.5px;color:var(--muted);max-width:75ch;margin:0}
+.dxlist{display:flex;flex-direction:column;gap:16px}
+/* svg */
+.cav{fill:var(--cavity)}
+.anat{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tooth{fill:var(--tooth);stroke:var(--ink);stroke-width:1.2}
+.vel{fill:none;stroke:var(--velum);stroke-width:7;stroke-linecap:round}
+.vel.bad{stroke:var(--bad);stroke-width:2;stroke-dasharray:4 3;opacity:.9}
+.tg{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2;stroke-linejoin:round}
+.tg.bad{fill:var(--bad-soft);stroke:var(--bad);stroke-dasharray:5 3}
+.tg.neu{fill:rgba(201,139,139,.28);stroke:var(--velum)}
+.lip{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.lip.ok{stroke:var(--ok)}
+.lip.bad{stroke:var(--bad);stroke-dasharray:4 3;stroke-width:2}
+.flow{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 3}
+.flowh{fill:var(--accent)}
+.dot{fill:var(--ok);stroke:var(--surface);stroke-width:1.5}
+.dot.bad{fill:var(--bad)}
+.halo{fill:none;stroke:var(--ok);stroke-width:1.5;opacity:.6}
+@media (prefers-reduced-motion:no-preference){.halo{animation:halo 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes halo{from{transform:scale(.6);opacity:.8}to{transform:scale(1.8);opacity:0}}
+.an{font-size:8px;fill:var(--muted);font-family:var(--f-body);paint-order:stroke;stroke:var(--paper);stroke-width:2.5px;stroke-linejoin:round}
+.an.k{fill:var(--ink);font-weight:700}
+.lead{stroke:var(--muted);stroke-width:.6;fill:none}
+.tc-grid{stroke:var(--line);stroke-width:.6}
+.tc-t{font-size:7px;fill:var(--muted);font-family:var(--f-mono)}
+.tc-ok{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round}
+.tc-bad{fill:none;stroke:var(--bad);stroke-width:2.2;stroke-dasharray:5 3;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.recbtn.on::after{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>正音鏡</h1>
+      <p>普通話／國語發音診斷 · 錄音、語音辨識、口腔部位圖</p>
+    </div>
+    <div class="seg" role="group" aria-label="選擇口音類型">
+      <button id="acc-hk" data-acc="hk" aria-pressed="true">港式口音</button>
+      <button id="acc-tw" data-acc="tw" aria-pressed="false">台式口音</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="drills" aria-label="練習題庫">
+      <p class="lbl" id="drill-title">港式常見難點</p>
+      <div id="cats"></div>
+      <div class="cat">
+        <h3>自訂句子</h3>
+        <form class="custom" id="custom-form">
+          <input id="custom-input" type="text" placeholder="輸入想練習的中文" maxlength="40">
+          <button class="btn" type="submit">練習</button>
+        </form>
+      </div>
+      <div class="cat">
+        <h3>我的常見錯誤</h3>
+        <div class="weak" id="weak"><span style="background:none;color:var(--muted);padding:0">練習後會統計在這裡</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="card practice" aria-label="練習卡">
+        <div>
+          <p class="lbl" id="cat-name">翹舌 zh ch sh</p>
+          <div class="target" id="target"></div>
+          <p class="trap" id="trap"></p>
+        </div>
+        <div class="mic">
+          <button class="recbtn" id="rec" aria-label="開始錄音並辨識">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <small id="rec-hint">按下開始，讀完再按一次</small>
+        </div>
+        <div class="tools">
+          <button class="btn" id="play-std" type="button">▶ 標準發音</button>
+          <button class="btn" id="play-mine" type="button" disabled>▶ 我的錄音</button>
+          <button class="btn" id="rec-only" type="button">● 只錄音（分析聲調）</button>
+          <label class="btn" for="capture" id="capture-btn">用手機錄音機錄一段</label>
+          <input id="capture" type="file" accept="audio/*" capture hidden>
+          <label class="btn" for="upload">上傳錄音檔分析</label>
+          <input id="upload" type="file" accept="audio/*" hidden>
+        </div>
+        <p class="alert" id="alert" role="alert" hidden></p>
+        <div class="status" id="status">
+          <span class="pill" id="engine">辨識引擎：載入中</span>
+          <span class="pill" id="recstate">錄音：待命</span>
+          <span class="live" id="live"></span>
+        </div>
+        <details class="manual">
+          <summary>沒有麥克風？手動輸入辨識結果來測試診斷</summary>
+          <form class="row" id="manual-form">
+            <input id="manual-input" type="text" placeholder="例如：私人">
+            <button class="btn" type="submit">診斷</button>
+          </form>
+        </details>
+      </section>
+
+      <section class="card" aria-label="診斷結果">
+        <div class="sec-h">
+          <h2>診斷結果 <span class="sample" id="sample-tag">範例</span></h2>
+          <span class="score" id="score">—</span>
+        </div>
+        <p class="heard" id="heard"></p>
+        <div class="align" id="align"></div>
+      </section>
+
+      <section class="card" aria-label="音高曲線">
+        <div class="sec-h"><h2>聲調比較圖</h2><span class="note">錄音後自動分析</span></div>
+        <div class="pitchbox"><canvas id="pitch" width="900" height="190"></canvas></div>
+        <div class="legend">
+          <span><i style="background:var(--ink)"></i>你的音高</span>
+          <span><i style="background:var(--ok)"></i>標準聲調走勢（按你的音域換算）</span>
+        </div>
+      </section>
+
+      <section aria-label="錯誤分析">
+        <div class="sec-h"><h2>錯誤音分析</h2><span class="note">紅色虛線＝你發出的音　綠色實線＝正確的音</span></div>
+        <div class="dxlist" id="dx"></div>
+      </section>
+
+      <p class="note">辨識結果來自語音轉文字服務，它會偏向猜出常見詞語，所以輕微的口音可能被自動「修正」而沒有被抓到。用題庫裡的最小對比詞（例如「詩人／私人」）練習最準確。音高圖是自動估算，僅供參考。</p>
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------------- 題庫 ---------------- */
+const DRILLS={
+ hk:[
+  {name:"翹舌 zh ch sh",items:[["詩人","私人"],["主力","阻力"],["商業","桑葉"],["推遲","推辭"],["初步","粗布"],["四十四",""]]},
+  {name:"n／l 不分",items:[["牛奶",""],["女客","旅客"],["無奈","無賴"],["年代","連帶"],["留念","留戀"],["南部","藍布"]]},
+  {name:"前後鼻音",items:[["人民","人名"],["信服","幸福"],["陳舊","成就"],["開飯","開放"],["擔心","當心"]]},
+  {name:"撮口音 ü",items:[["名譽","名義"],["通訊","通信"],["魚",""],["去",""],["綠色",""]]},
+  {name:"捲舌音 r",items:[["熱","夜"],["肉","又"],["讓","樣"],["日本",""],["容易",""]]},
+  {name:"h(u) 與 f",items:[["花","發"],["黃","房"],["灰","飛"],["歡迎",""],["蝴蝶",""]]},
+  {name:"聲調",items:[["買","賣"],["湯","糖"],["練習","聯繫"],["問","吻"]]},
+  {name:"綜合句子",items:[["四是四，十是十",""],["我是香港人，喜歡吃牛肉麵",""],["日本的熱水很容易買到",""]]}
+ ],
+ tw:[
+  {name:"捲舌 zh ch sh",items:[["詩人","私人"],["支援","資源"],["找到","早到"],["樹苗","素描"],["吃飯",""],["老師",""]]},
+  {name:"後鼻音 -ing -eng",items:[["金魚","鯨魚"],["人民","人名"],["陳舊","成就"],["風箏",""],["朋友",""],["清晨",""]]},
+  {name:"f 與 h",items:[["飛","灰"],["發","花"],["房","黃"],["風","烘"],["飛機",""]]},
+  {name:"r 與 l",items:[["入口","路口"],["熱","樂"],["肉","漏"],["讓","浪"],["熱情",""]]},
+  {name:"n／l 不分",items:[["男女",""],["無奈","無賴"],["年代","連帶"],["留念","留戀"]]},
+  {name:"撮口音 ü",items:[["名譽","名義"],["魚",""],["下雨",""]]},
+  {name:"聲調",items:[["買","賣"],["湯","糖"],["練習","聯繫"],["問","吻"]]},
+  {name:"綜合句子",items:[["這裡的人都很熱情",""],["飛機上的風景很漂亮",""],["請到入口排隊",""]]}
+ ]
+};
+const ACC_NAME={hk:"港式",tw:"台式"};
+
+/* ---------------- 拼音工具 ---------------- */
+const INI=["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
+function split(py){
+  let ini=INI.find(i=>py.startsWith(i))||"", rest=py.slice(ini.length);
+  if(ini==="y"){ini=""; if(rest[0]==="u")rest="ü"+rest.slice(1); else if(!/^i/.test(rest)) rest="i"+rest;}
+  else if(ini==="w"){ini=""; rest=rest==="u"?"u":"u"+rest;}
+  if(/^[jqx]$/.test(ini)&&rest[0]==="u") rest="ü"+rest.slice(1);
+  if(rest==="ui")rest="uei"; else if(rest==="iu")rest="iou"; else if(rest==="un")rest="uen";
+  return {ini,fin:rest};
+}
+const DIG="零一二三四五六七八九";
+function numZh(n){
+  n=parseInt(n,10); if(isNaN(n))return ""; if(n<10)return DIG[n];
+  if(n>=10000)return String(n).split("").map(d=>DIG[d]).join("");
+  const u=["","十","百","千"]; const s=String(n); let out="",zero=false;
+  for(let i=0;i<s.length;i++){const d=+s[i],p=s.length-1-i;
+    if(d===0){zero=true;continue}
+    if(zero&&out)out+="零"; zero=false;
+    out+=(d===1&&p===1&&i===0?"":DIG[d])+u[p];}
+  return out;
+}
+function syllables(text){
+  text=String(text).replace(/\d+/g,m=>numZh(m));
+  if(!window.pinyinPro)return [];
+  const arr=pinyinPro.pinyin(text,{type:"all",toneType:"none"});
+  return arr.filter(x=>/\p{Script=Han}/u.test(x.origin)).map(x=>{
+    const py=x.pinyin.replace(/v/g,"ü"); const s=split(py);
+    return {ch:x.origin,py,ini:s.ini,fin:s.fin,tone:x.num||0};
+  });
+}
+function mark(py,tone){
+  if(!tone||tone>4)return py;
+  const M={a:"āáǎà",e:"ēéěè",i:"īíǐì",o:"ōóǒò",u:"ūúǔù","ü":"ǖǘǚǜ"};
+  let idx=py.indexOf("a"); if(idx<0)idx=py.indexOf("e"); if(idx<0&&py.includes("ou"))idx=py.indexOf("o");
+  if(idx<0){for(let i=py.length-1;i>=0;i--){if("iouü".includes(py[i])){idx=i;break}}}
+  if(idx<0)return py;
+  return py.slice(0,idx)+M[py[idx]][tone-1]+py.slice(idx+1);
+}
+const pm=s=>mark(s.py,s.tone);
+const TONE_NAME=["輕聲","第一聲（陰平）","第二聲（陽平）","第三聲（上聲）","第四聲（去聲）"];
+const TONE_CHAO=["輕","55","35","214","51"];
+
+/* ---------------- 發音部位資料 ---------------- */
+const TONGUE={
+ rest:[[61,113],[86,103],[125,96],[163,112]],
+ dental:[[55,103],[70,97],[118,98],[163,113]],
+ alveolar:[[61,90],[78,93],[120,98],[163,113]],
+ retro:[[63,114],[73,83],[87,90],[126,99],[163,114]],
+ retroGap:[[63,114],[72,88],[86,94],[126,100],[163,114]],
+ palatal:[[56,115],[70,95],[93,81],[140,100],[166,114]],
+ velar:[[60,117],[88,108],[128,96],[155,86],[171,108]],
+ velarGap:[[60,117],[88,109],[128,99],[154,90],[171,108]],
+ vI:[[56,115],[72,98],[96,86],[140,102],[166,114]],
+ vU:[[60,118],[88,112],[130,100],[152,91],[170,110]],
+ vO:[[60,118],[88,114],[128,105],[150,97],[168,112]],
+ vA:[[60,118],[86,117],[125,113],[165,125]],
+ vER:[[64,114],[76,92],[90,96],[126,100],[163,114]],
+ iD:[[56,105],[72,99],[118,99],[163,113]],
+ iR:[[63,114],[74,88],[88,94],[126,100],[163,114]]
+};
+const ART={
+ b:{t:"rest",lips:"closed",vel:"up",c:[36,102],place:"雙唇",manner:"不送氣塞音",how:"雙唇緊閉，然後輕輕彈開，氣流不要噴出。"},
+ p:{t:"rest",lips:"closed",vel:"up",c:[36,102],place:"雙唇",manner:"送氣塞音",how:"雙唇緊閉，彈開時噴出一股強氣流。"},
+ m:{t:"rest",lips:"closed",vel:"down",flow:"nasal",c:[36,102],place:"雙唇",manner:"鼻音",how:"雙唇閉合，軟顎下垂，氣流從鼻腔出來。"},
+ f:{t:"rest",lips:"labio",vel:"up",c:[51,104],place:"唇齒（上齒＋下唇）",manner:"擦音",how:"上齒輕輕碰下唇內側，氣流從縫中擦出；嘴唇不要收圓，舌頭不用出力。"},
+ d:{t:"alveolar",lips:"neutral",vel:"up",c:[62,87],place:"舌尖＋上齒齦",manner:"不送氣塞音",how:"舌尖抵住上齒齦，然後彈開，不送氣。"},
+ t:{t:"alveolar",lips:"neutral",vel:"up",c:[62,87],place:"舌尖＋上齒齦",manner:"送氣塞音",how:"舌尖抵住上齒齦，彈開時送出強氣流。"},
+ n:{t:"alveolar",lips:"neutral",vel:"down",flow:"nasal",c:[62,87],place:"舌尖＋上齒齦",manner:"鼻音",how:"舌尖抵住上齒齦，軟顎下垂，讓氣流從鼻腔出來，鼻子會有震動感。"},
+ l:{t:"alveolar",lips:"neutral",vel:"up",flow:"lateral",c:[62,87],place:"舌尖＋上齒齦",manner:"邊音",how:"舌尖抵住上齒齦，軟顎上升擋住鼻腔，氣流從舌頭兩側流出。"},
+ g:{t:"velar",lips:"neutral",vel:"up",c:[160,85],place:"舌根＋軟顎",manner:"不送氣塞音",how:"舌根抬起抵住軟顎，然後彈開，不送氣。"},
+ k:{t:"velar",lips:"neutral",vel:"up",c:[160,85],place:"舌根＋軟顎",manner:"送氣塞音",how:"舌根抵住軟顎，彈開時送出強氣流。"},
+ h:{t:"velarGap",lips:"neutral",vel:"up",c:[160,88],place:"舌根＋軟顎",manner:"擦音",how:"舌根靠近軟顎，留一條窄縫讓氣流擦出；上齒不要碰下唇。"},
+ j:{t:"palatal",lips:"spread",vel:"up",c:[92,79],place:"舌面前部＋硬顎",manner:"不送氣塞擦音",how:"舌尖抵住下齒背，舌面前部貼住硬顎，嘴角向兩旁展開。"},
+ q:{t:"palatal",lips:"spread",vel:"up",c:[92,79],place:"舌面前部＋硬顎",manner:"送氣塞擦音",how:"舌尖抵住下齒背，舌面前部貼住硬顎，送出強氣流。"},
+ x:{t:"palatal",lips:"spread",vel:"up",c:[92,79],place:"舌面前部＋硬顎",manner:"擦音",how:"舌面前部接近硬顎，氣流從縫中擦出，舌尖在下齒背後面。"},
+ zh:{t:"retro",lips:"neutral",vel:"up",c:[74,80],place:"舌尖翹起＋硬顎前部",manner:"不送氣塞擦音",how:"舌尖向上翹起，抵住齒齦後方的硬顎前部，再稍微放開，不送氣。"},
+ ch:{t:"retro",lips:"neutral",vel:"up",c:[74,80],place:"舌尖翹起＋硬顎前部",manner:"送氣塞擦音",how:"舌尖翹起抵住硬顎前部，放開時送出強氣流。"},
+ sh:{t:"retroGap",lips:"neutral",vel:"up",c:[73,85],place:"舌尖翹起＋硬顎前部",manner:"擦音",how:"舌尖翹起，接近（不碰到）硬顎前部，氣流從縫中擦出。"},
+ r:{t:"retroGap",lips:"neutral",vel:"up",c:[73,85],place:"舌尖翹起＋硬顎前部",manner:"濁擦音",how:"舌位和 sh 一樣翹起，但聲帶要振動，發出帶聲的「日」音。"},
+ z:{t:"dental",lips:"spread",vel:"up",c:[55,100],place:"舌尖＋上齒背",manner:"不送氣塞擦音",how:"舌尖平伸，抵住上齒背，然後稍微放開，不送氣；舌頭不要捲。"},
+ c:{t:"dental",lips:"spread",vel:"up",c:[55,100],place:"舌尖＋上齒背",manner:"送氣塞擦音",how:"舌尖平伸抵住上齒背，放開時送出強氣流。"},
+ s:{t:"dental",lips:"spread",vel:"up",c:[55,100],place:"舌尖＋上齒背",manner:"擦音",how:"舌尖平伸，接近上齒背，氣流從縫中擦出。"},
+ "":{t:"rest",lips:"neutral",vel:"up",c:null,place:"（零聲母）",manner:"直接發韻母",how:"沒有聲母，直接從韻母開始發音。"}
+};
+const FIN={
+ N:{t:"alveolar",lips:"neutral",vel:"down",flow:"nasal",c:[62,87],place:"韻尾：舌尖＋上齒齦",manner:"前鼻音 -n",how:"發完元音後，舌尖頂住上齒齦收音，軟顎下垂，氣流從鼻腔出。收音時舌尖在前。"},
+ NG:{t:"velar",lips:"neutral",vel:"down",flow:"nasal",c:[160,85],place:"韻尾：舌根＋軟顎",manner:"後鼻音 -ng",how:"發完元音後，舌根抬起抵住軟顎，舌尖放下不碰上齒齦，氣流從鼻腔出。嘴巴保持微開。"},
+ I:{t:"vI",lips:"spread",vel:"up",c:[96,86],place:"舌面前部抬高",manner:"前高元音 i（扁唇）",how:"舌面前部抬高接近硬顎，嘴角向兩邊展開。"},
+ Ü:{t:"vI",lips:"round",vel:"up",c:[96,86],place:"舌面前部抬高＋圓唇",manner:"前高元音 ü（圓唇）",how:"舌位和 i 完全相同，但嘴唇要撮圓、向前突出。可先發 i，舌頭不動，再把嘴唇圓起來。"},
+ U:{t:"vU",lips:"round",vel:"up",c:[152,91],place:"舌根抬高＋圓唇",manner:"後高元音 u",how:"舌根抬高，嘴唇收圓向前突出。"},
+ O:{t:"vO",lips:"round",vel:"up",c:[150,97],place:"舌後部半高＋圓唇",manner:"後半高元音 o",how:"舌頭後縮，嘴唇略圓。"},
+ E:{t:"vO",lips:"spread",vel:"up",c:[150,97],place:"舌後部半高，不圓唇",manner:"後半高元音 e",how:"舌位和 o 相近，但嘴唇不圓，嘴角略展開。"},
+ A:{t:"vA",lips:"neutral",vel:"up",c:[125,111],place:"舌位最低",manner:"低元音 a",how:"嘴巴張大，舌頭平放在最低的位置。"},
+ ER:{t:"vER",lips:"neutral",vel:"up",c:[77,90],place:"舌尖微捲",manner:"捲舌元音 er",how:"發 e 的同時把舌尖往上捲起。"},
+ ID:{t:"iD",lips:"spread",vel:"up",c:[56,102],place:"舌尖＋上齒背",manner:"舌尖前元音（資、此、思的 i）",how:"保持 z/c/s 的舌位，舌尖在上齒背後面，聲帶振動延長。"},
+ IR:{t:"iR",lips:"neutral",vel:"up",c:[74,86],place:"舌尖翹起",manner:"舌尖後元音（知、吃、詩的 i）",how:"保持 zh/ch/sh 的翹舌舌位，聲帶振動延長。"}
+};
+function finKey(fin,ini){
+  if(/ng$/.test(fin))return "NG"; if(/n$/.test(fin))return "N";
+  if(fin==="i"&&/^(z|c|s)$/.test(ini))return "ID";
+  if(fin==="i"&&/^(zh|ch|sh|r)$/.test(ini))return "IR";
+  if(fin.includes("ü"))return "Ü"; if(fin==="er")return "ER";
+  if(/a/.test(fin))return "A"; if(/^(o|uo)$/.test(fin))return "O";
+  if(/^(u|ou|iou)$/.test(fin))return "U"; if(fin==="i")return "I";
+  return "E";
+}
+const iniLabel=i=>i||"零聲母";
+
+/* ---------------- 錯誤規則 ---------------- */
+const RULES=[
+ {id:"retro2flat",type:"ini",acc:["hk","tw"],test:(t,h)=>({zh:"z",ch:"c",sh:"s"})[t.ini]===h.ini,
+  title:"翹舌音發成平舌音",tip:"先把舌尖放在上齒背發 s，再把舌尖慢慢往後上方滑，越過齒齦停在硬顎前部，就會變成 sh。交替練「四 sì — 是 shì」「三 sān — 山 shān」。"},
+ {id:"flat2retro",type:"ini",acc:["tw","hk"],test:(t,h)=>({z:"zh",c:"ch",s:"sh"})[t.ini]===h.ini,
+  title:"平舌音誤發成翹舌音（矯枉過正）",tip:"z、c、s 的舌尖是平伸的，貼在上齒背後面，不需要捲。練「自 zì、此 cǐ、私 sī」時讓舌尖一直留在牙齒後面。"},
+ {id:"n2l",type:"ini",acc:["hk","tw"],test:(t,h)=>t.ini==="n"&&h.ini==="l",
+  title:"鼻音 n 發成邊音 l",tip:"捏住鼻子試發 n：如果發不出來或聲音悶住，代表氣流確實走鼻腔，這就對了。練「牛奶 niúnǎi」「女 nǚ」。"},
+ {id:"l2n",type:"ini",acc:["hk","tw"],test:(t,h)=>t.ini==="l"&&h.ini==="n",
+  title:"邊音 l 發成鼻音 n",tip:"發 l 時軟顎要抬起擋住鼻腔，捏住鼻子也應該能順利發出。練「藍 lán」「旅 lǚ」。"},
+ {id:"ng2n",type:"fin",acc:["tw","hk"],test:(t,h)=>/ng$/.test(t.fin)&&/n$/.test(h.fin)&&!/ng$/.test(h.fin),
+  title:"後鼻音 -ng 發成前鼻音 -n",tip:"收音時舌尖不要碰上齒齦，改讓舌根往上抬碰軟顎，嘴巴保持微開。對比「金 jīn — 京 jīng」「陳 chén — 成 chéng」。"},
+ {id:"n2ng",type:"fin",acc:["hk"],test:(t,h)=>/n$/.test(t.fin)&&!/ng$/.test(t.fin)&&/ng$/.test(h.fin),
+  title:"前鼻音 -n 發成後鼻音 -ng",tip:"收音時用舌尖頂住上齒齦，結束時舌尖停在前面、嘴巴幾乎閉上。對比「飯 fàn — 放 fàng」。"},
+ {id:"u2i",type:"fin",acc:["hk","tw"],test:(t,h)=>t.fin.includes("ü")&&h.fin===t.fin.replace("ü","i"),
+  title:"撮口音 ü 發成 i（嘴唇沒有圓起來）",tip:"先發長長的 i，舌頭保持不動，再把嘴唇慢慢撮圓向前，就變成 ü。練「義 yì → 譽 yù」。"},
+ {id:"r2y",type:"ini",acc:["hk"],skipFin:true,test:(t,h)=>t.ini==="r"&&h.ini==="",
+  title:"捲舌音 r 發成 y（零聲母）",tip:"先發 sh，保持舌尖翹起的位置，再讓聲帶振動，就是 r。練「sh — r — 熱 rè」。"},
+ {id:"r2l",type:"ini",acc:["tw"],skipFin:true,test:(t,h)=>t.ini==="r"&&h.ini==="l",
+  title:"捲舌音 r 發成 l",tip:"l 是舌尖碰齒齦後彈開；r 的舌尖翹得更後面，而且不碰上顎，留一條縫持續發聲。練「路口 lù — 入口 rù」。"},
+ {id:"hu2f",type:"ini",acc:["hk"],skipFin:true,test:(t,h)=>t.ini==="h"&&/^u/.test(t.fin)&&h.ini==="f",
+  title:"h(u) 發成 f",tip:"h 是喉嚨後面（舌根）發出的摩擦，上齒完全不碰下唇；接著嘴唇收圓發 u。練「花 huā — 發 fā」時用手指輕按下唇，確認牙齒沒碰到。"},
+ {id:"f2h",type:"ini",acc:["tw"],skipFin:true,test:(t,h)=>t.ini==="f"&&h.ini==="h",
+  title:"f 發成 h(u)",tip:"f 要用上齒輕咬下唇內側，嘴唇不要收圓。對著鏡子練「飛 fēi」，確認看得到上齒碰著下唇。"}
+];
+const CATCH={hk:{retro2flat:1,n2l:1,l2n:1,n2ng:1,ng2n:1,u2i:1,r2y:1,hu2f:1},tw:{retro2flat:1,flat2retro:1,ng2n:1,f2h:1,r2l:1,n2l:1}};
+
+/* ---------------- 對齊與診斷 ---------------- */
+function align(A,B){
+  const n=A.length,m=B.length,D=[],P=[];
+  const sub=(a,b)=>{const si=a.ini===b.ini,sf=a.fin===b.fin;if(si&&sf)return a.tone===b.tone?0:.35;if(si||sf)return .6;return 1.05};
+  for(let i=0;i<=n;i++){D[i]=[];P[i]=[];for(let j=0;j<=m;j++){
+    if(!i&&!j){D[i][j]=0;continue}
+    let best=1e9,op="";
+    if(i&&j){const v=D[i-1][j-1]+sub(A[i-1],B[j-1]);if(v<best){best=v;op="s"}}
+    if(i){const v=D[i-1][j]+.8;if(v<best){best=v;op="d"}}
+    if(j){const v=D[i][j-1]+.8;if(v<best){best=v;op="i"}}
+    D[i][j]=best;P[i][j]=op;}}
+  const out=[];let i=n,j=m;
+  while(i||j){const op=P[i][j];
+    if(op==="s"){out.push({t:A[i-1],h:B[j-1]});i--;j--}
+    else if(op==="d"){out.push({t:A[i-1],h:null});i--}
+    else{out.push({t:null,h:B[j-1]});j--}}
+  return out.reverse();
+}
+function diagnose(target,heardText,acc){
+  const T=syllables(target),H=syllables(heardText);
+  const pairs=align(T,H),errors=[];let ok=0;
+  pairs.forEach(p=>{
+    if(!p.t)return;
+    if(!p.h){p.state="miss";errors.push({kind:"miss",t:p.t});return}
+    const t=p.t,h=p.h,di=t.ini!==h.ini,df=t.fin!==h.fin,dt=t.tone!==h.tone;
+    if(!di&&!df&&!dt){p.state="ok";ok++;return}
+    p.state="bad";let skipFin=false;
+    if(di){const r=RULES.find(r=>r.type==="ini"&&r.test(t,h));if(r&&r.skipFin)skipFin=true;errors.push({kind:"ini",t,h,rule:r})}
+    if(df&&!skipFin){const r=RULES.find(r=>r.type==="fin"&&r.test(t,h));errors.push({kind:"fin",t,h,rule:r})}
+    if(dt&&!di&&!df)errors.push({kind:"tone",t,h});
+  });
+  return {T,H,pairs,errors,score:T.length?Math.round(ok/T.length*100):0};
+}
+
+/* ---------------- SVG：口腔剖面圖 ---------------- */
+function cr(pts){
+  const f=p=>p[0].toFixed(1)+","+p[1].toFixed(1);let d="M"+f(pts[0]);
+  for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=" C"+f(c1)+" "+f(c2)+" "+f(p2);}
+  return d;
+}
+const tonguePath=k=>cr([[60,132],...TONGUE[k],[176,165],[172,205]])+" L108,205 C80,184 66,162 60,132 Z";
+const LIPS={
+ neutral:["M42,76 C36,80 32,88 34,95 C38,99 44,99 49,97","M49,110 C42,108 35,110 34,117 C33,125 38,131 44,134"],
+ spread:["M42,76 C38,82 35,89 37,96 C41,99 46,99 50,98","M50,108 C44,106 38,108 37,114 C36,122 40,130 44,134"],
+ round:["M42,76 C34,80 26,88 27,96 C30,100 38,100 46,99","M46,108 C38,106 28,107 27,113 C27,122 34,130 44,134"],
+ closed:["M42,76 C36,80 32,90 34,101 C40,103 46,103 50,102","M50,102 C42,103 35,103 34,108 C33,120 38,130 44,134"],
+ labio:["M42,76 C36,80 32,88 34,94 C38,97 44,97 48,95","M52,104 C46,102 40,104 38,110 C36,120 39,130 44,134"]
+};
+const VEL={up:"M148,77 C163,79 176,84 190,94",down:"M148,77 C160,84 166,97 167,111"};
+const ANAT=`<path class="cav" d="M42,74 C52,58 60,52 80,49 C120,44 160,48 182,60 C192,66 198,74 199,82 L186,90 C172,80 160,76 148,77 C120,72 70,72 42,74 Z"/>
+<path class="anat" d="M62,6 C58,24 50,40 40,52 C32,60 24,63 26,69 C28,74 36,75 42,76"/>
+<path class="anat" d="M44,134 C38,146 40,162 52,170 C62,176 76,178 92,190 L100,214"/>
+<path class="anat" d="M57,90 C59,86 62,84 68,82 C90,76 120,74 148,77"/>
+<path class="anat" d="M200,74 C199,120 197,170 195,214"/>
+<path class="tooth" d="M49,88 L56,88 L57,93 C57,98 55,103 52,106 L49,104 Z"/>
+<path class="tooth" d="M50,108 L53,107 C56,112 57,118 57,126 L51,126 C50,120 50,114 50,108 Z"/>`;
+let svgId=0;
+function artSVG(right,wrong,opts={}){
+  svgId++;
+  let s=`<svg viewBox="0 0 230 214" role="img" aria-label="${esc(opts.aria||"口腔剖面發音部位圖")}">`+ANAT;
+  const sameVel=wrong&&wrong.vel===right.vel, sameLips=wrong&&wrong.lips===right.lips;
+  if(wrong){
+    s+=`<path class="tg bad" d="${tonguePath(wrong.t)}"/>`;
+    if(!sameVel)s+=`<path class="vel bad" d="${VEL[wrong.vel]}"/>`;
+    if(!sameLips)LIPS[wrong.lips].forEach(d=>s+=`<path class="lip bad" d="${d}"/>`);
+  }
+  s+=`<path class="vel" d="${VEL[right.vel]}"/>`;
+  s+=`<path class="tg${opts.neutral?" neu":""}${wrong?" ok-o":""}" d="${tonguePath(right.t)}" ${wrong?'style="fill:none"':""}/>`;
+  LIPS[right.lips].forEach(d=>s+=`<path class="lip${wrong&&!sameLips?" ok":""}" d="${d}"/>`);
+  if(opts.flow){
+    if(right.flow==="nasal")s+=`<path class="flow" d="M188,140 C192,96 182,64 120,58 C82,55 52,62 22,68"/><polygon class="flowh" points="16,69 24,64 24,73"/>`;
+    else s+=`<path class="flow" d="M188,140 C186,104 160,92 112,90 C80,90 52,98 22,100"/><polygon class="flowh" points="16,100 24,96 24,105"/>`;
+    if(right.flow==="lateral")s+=`<text class="an k" x="96" y="140">氣流從舌頭兩側流出</text>`;
+    if(right.flow==="nasal")s+=`<text class="an k" x="92" y="40">氣流經鼻腔</text>`;
+  }
+  if(opts.labels){
+    const L=[["鼻腔",122,56],["齒齦",50,70,61,86],["硬顎",92,72],["軟顎",160,72,163,82],["舌尖",62,124],["舌面",98,124],["舌根",146,146],["咽",204,150],["上唇",4,86],["下唇",4,124]];
+    L.forEach(([t,x,y,lx,ly])=>{if(lx)s+=`<path class="lead" d="M${x+8},${y+2} L${lx},${ly}"/>`;s+=`<text class="an" x="${x}" y="${y}">${t}</text>`});
+  }
+  if(wrong&&wrong.c&&(!right.c||wrong.c.join()!==right.c.join()))s+=`<circle class="dot bad" cx="${wrong.c[0]}" cy="${wrong.c[1]}" r="4"/>`;
+  if(right.c)s+=`<circle class="halo" cx="${right.c[0]}" cy="${right.c[1]}" r="6"/><circle class="dot" cx="${right.c[0]}" cy="${right.c[1]}" r="4.5"/>`;
+  return s+"</svg>";
+}
+/* 聲調五度圖 */
+const TT={1:[[0,5],[1,5]],2:[[0,3],[1,5]],3:[[0,2],[.45,1],[1,4]],4:[[0,5],[1,1]],0:[[0,3],[1,2.6]]};
+function toneSVG(right,wrong){
+  const X=t=>22+t*86,Y=l=>90-(l-1)*19;
+  let s=`<svg viewBox="0 0 120 100" role="img" aria-label="五度標記聲調圖">`;
+  for(let l=1;l<=5;l++)s+=`<line class="tc-grid" x1="20" x2="110" y1="${Y(l)}" y2="${Y(l)}"/><text class="tc-t" x="8" y="${Y(l)+2.5}">${l}</text>`;
+  const path=tn=>{const pts=TT[tn].map(([t,l])=>[X(tn===0?.35+t*.3:t),Y(l)]);return cr(pts)};
+  if(wrong!=null)s+=`<path class="tc-bad" d="${path(wrong)}"/>`;
+  s+=`<path class="tc-ok" d="${path(right)}"/>`;
+  return s+"</svg>";
+}
+
+/* ---------------- 狀態 ---------------- */
+const state={acc:store.get("zyj-acc","hk"),cat:0,item:0,target:"詩人",trap:"私人",catName:""};
+let lastResult=null;
+
+function renderCats(){
+  const cats=DRILLS[state.acc];
+  $("#drill-title").textContent=ACC_NAME[state.acc]+"常見難點";
+  $("#cats").innerHTML=cats.map((c,ci)=>`<div class="cat"><h3>${esc(c.name)}<small>${c.items.length}</small></h3><div class="items">${
+    c.items.map((it,ii)=>`<button data-c="${ci}" data-i="${ii}" aria-current="${ci===state.cat&&ii===state.item}">${esc(it[0])}</button>`).join("")}</div></div>`).join("");
+}
+function setTarget(text,trap,catName){
+  state.target=text;state.trap=trap||"";state.catName=catName||"自訂句子";
+  $("#cat-name").textContent=state.catName;
+  const parts=[];const syl=syllables(text);let k=0;
+  for(const ch of text){
+    if(/\p{Script=Han}/u.test(ch)){const s=syl[k++];parts.push(`<div class="syl"><span class="py">${esc(s?pm(s):"")}</span><span class="ch">${esc(ch)}</span></div>`)}
+    else parts.push(`<div class="syl punct"><span class="py">&nbsp;</span><span class="ch">${esc(ch)}</span></div>`);
+  }
+  $("#target").innerHTML=parts.join("");
+  $("#trap").innerHTML=trap?`常見誤讀：<b>${esc(trap)}</b>（${esc(syllables(trap).map(pm).join(" "))}）`:"讀出上面的詞語，系統會比對每個音節。";
+}
+
+/* ---------------- 結果渲染 ---------------- */
+function renderResult(res,heard,isSample){
+  lastResult=res;
+  $("#sample-tag").hidden=!isSample;
+  $("#score").textContent=res.T.length?res.score+" 分":"—";
+  $("#heard").innerHTML=heard?`系統聽到：<b>${esc(heard)}</b>`:"沒有聽到清楚的中文，請靠近麥克風再試一次。";
+  $("#align").innerHTML=res.pairs.filter(p=>p.t).map(p=>{
+    const h=p.h?`${esc(p.h.ch)} ${esc(pm(p.h))}`:"沒聽到";
+    return `<div class="al ${p.state}"><div class="p">${esc(pm(p.t))}</div><div class="c">${esc(p.t.ch)}</div><div class="h">${p.state==="ok"?"✓":h}</div></div>`;
+  }).join("");
+  const dx=$("#dx");
+  if(!res.T.length){dx.innerHTML="";return}
+  if(!res.errors.length){dx.innerHTML=`<div class="allgood">✓ 每個音節都被正確辨識，發音標準！可以換下一題或試試綜合句子。</div>`;return}
+  dx.innerHTML=res.errors.slice(0,8).map(errorCard).join("");
+  if(!isSample)recordStats(res.errors);
+}
+function accTag(rule){
+  if(!rule)return "";
+  if(CATCH[state.acc][rule.id])return `<span class="acc">${ACC_NAME[state.acc]}口音常見</span>`;
+  return "";
+}
+function errorCard(e,idx){
+  const t=e.t,h=e.h;
+  if(e.kind==="tone"){
+    return `<article class="dx"><header><span class="kind">聲調</span><h3>${esc(TONE_NAME[t.tone])}讀成了${esc(TONE_NAME[h.tone])}</h3>
+      <span class="pair"><span class="w">${esc(h.ch)} ${esc(pm(h))}</span> → <span class="r">${esc(t.ch)} ${esc(pm(t))}</span></span></header>
+      <div class="dx-body"><div class="figs">
+        <figure><p class="ft">比較圖（五度標記）</p>${toneSVG(t.tone,h.tone)}<figcaption><span><i class="sw bad"></i>你的 ${esc(TONE_CHAO[h.tone])}</span><span><i class="sw ok"></i>正確 ${esc(TONE_CHAO[t.tone])}</span></figcaption></figure>
+        <figure><p class="ft">正確聲調走勢</p>${toneSVG(t.tone,null)}<figcaption>${esc(TONE_NAME[t.tone])}：調值 ${esc(TONE_CHAO[t.tone])}</figcaption></figure>
+      </div>
+      <p class="tip"><b>練習：</b>${esc(toneTip(t.tone))}</p>
+      ${actions(t,h,idx)}</div></article>`;
+  }
+  if(e.kind==="miss"){
+    const R=ART[t.ini];
+    return `<article class="dx"><header><span class="kind">漏讀</span><h3>「${esc(t.ch)}」沒有被聽到</h3><span class="pair"><span class="r">${esc(pm(t))}</span></span></header>
+      <div class="dx-body"><div class="figs"><figure><p class="ft">正確發音位置圖（聲母 ${esc(iniLabel(t.ini))}）</p>${artSVG(R,null,{labels:true,flow:true,neutral:false})}<figcaption>${esc(R.place)}</figcaption></figure>
+      <figure><p class="ft">韻母 ${esc(t.fin)}</p>${artSVG(FIN[finKey(t.fin,t.ini)],null,{flow:true})}<figcaption>${esc(FIN[finKey(t.fin,t.ini)].manner)}</figcaption></figure></div>
+      <p class="how">可能讀得太輕、太快，或和前後音連在一起。把每個字分開、放慢讀一次。</p>${actions(t,null,idx)}</div></article>`;
+  }
+  const isIni=e.kind==="ini";
+  const R=isIni?ART[t.ini]:FIN[finKey(t.fin,t.ini)], W=isIni?ART[h.ini]:FIN[finKey(h.fin,h.ini)];
+  const tPart=isIni?iniLabel(t.ini):t.fin, hPart=isIni?iniLabel(h.ini):h.fin;
+  const title=e.rule?e.rule.title:(isIni?`聲母 ${tPart} 讀成了 ${hPart}`:`韻母 ${tPart} 讀成了 ${hPart}`);
+  const sameShape=R===W||(R.t===W.t&&R.lips===W.lips&&R.vel===W.vel);
+  const tip=e.rule?e.rule.tip:`把「${t.ch}」的${isIni?"聲母":"韻母"}單獨拉長練習，對照右邊的位置圖，確認${R.place}的位置正確。`;
+  return `<article class="dx"><header><span class="kind">${isIni?"聲母":"韻母"}</span><h3>${esc(title)}</h3>${accTag(e.rule)}
+    <span class="pair"><span class="w">${esc(h.ch)} ${esc(pm(h))}</span> → <span class="r">${esc(t.ch)} ${esc(pm(t))}</span></span></header>
+    <div class="dx-body">
+      <div class="figs">
+        <figure><p class="ft">錯誤音 vs 正確音 比較圖</p>${artSVG(R,sameShape?null:W,{aria:`比較圖：${hPart} 與 ${tPart}`})}
+          <figcaption><span><i class="sw bad"></i>你發的 ${esc(hPart)}：${esc(W.place)}</span><span><i class="sw ok"></i>正確 ${esc(tPart)}：${esc(R.place)}</span></figcaption></figure>
+        <figure><p class="ft">正確發音位置圖：${esc(tPart)}</p>${artSVG(R,null,{labels:true,flow:true,aria:`${tPart} 的正確發音位置`})}
+          <figcaption><span>● 綠點＝${esc(R.place)}</span></figcaption></figure>
+      </div>
+      <div class="tblwrap"><table class="cmp">
+        <thead><tr><th></th><th>你發的音</th><th>正確的音</th></tr></thead>
+        <tbody>
+          <tr><th>字／拼音</th><td class="w m">${esc(h.ch)} ${esc(pm(h))}</td><td class="r m">${esc(t.ch)} ${esc(pm(t))}</td></tr>
+          <tr><th>${isIni?"聲母":"韻母"}</th><td class="w m">${esc(hPart)}</td><td class="r m">${esc(tPart)}</td></tr>
+          <tr><th>發音部位</th><td>${esc(W.place)}</td><td>${esc(R.place)}</td></tr>
+          <tr><th>發音方法</th><td>${esc(W.manner)}</td><td>${esc(R.manner)}</td></tr>
+        </tbody></table></div>
+      <p class="how"><b>正確發法：</b>${esc(R.how)}</p>
+      <p class="tip"><b>練習：</b>${esc(tip)}</p>
+      ${actions(t,h,idx)}
+    </div></article>`;
+}
+function toneTip(t){return({1:"第一聲高而平，像唱歌的高音「啦——」，從頭到尾不要掉下來。",2:"第二聲從中間往上揚，像疑問的「嗯？」。",3:"第三聲先降到最低再微微上揚；在另一個第三聲前要變成第二聲（如「你好」讀 ní hǎo）。",4:"第四聲從最高快速降到最低，像肯定的「是！」。",0:"輕聲要讀得短而輕，不要給它完整的聲調。"})[t]||""}
+function actions(t,h,idx){
+  return `<div class="dx-actions"><button class="btn" data-say="${esc(t.ch)}">▶ 聽正確：${esc(t.ch)}</button>${h?`<button class="btn" data-say="${esc(h.ch)}">▶ 聽你讀成的：${esc(h.ch)}</button>`:""}</div>`;
+}
+function recordStats(errors){
+  const st=store.get("zyj-stats-"+state.acc,{});
+  errors.forEach(e=>{const k=e.rule?e.rule.title:(e.kind==="tone"?"聲調錯誤":e.kind==="miss"?"漏讀":(e.kind==="ini"?"其他聲母錯誤":"其他韻母錯誤"));st[k]=(st[k]||0)+1});
+  store.set("zyj-stats-"+state.acc,st);renderWeak();
+}
+function renderWeak(){
+  const st=store.get("zyj-stats-"+state.acc,{});const e=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  $("#weak").innerHTML=e.length?e.map(([k,v])=>`<span>${esc(k)} ×${v}</span>`).join(""):`<span style="background:none;color:var(--muted);padding:0">練習後會統計在這裡</span>`;
+}
+
+/* ---------------- 發音播放 ---------------- */
+let tts=null,dict=null;
+function langCode(){return state.acc==="hk"?"zh-CN":"zh-TW"}
+function say(text){
+  if(tts){tts.speak(text,{language:langCode(),rate:.85}).catch(e=>{if(e&&e.code==="not_granted")tts=null;});return}
+  if("speechSynthesis" in window){
+    const u=new SpeechSynthesisUtterance(text);u.lang=langCode();u.rate=.8;
+    const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-")===langCode())||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang)&&!/HK/i.test(v.lang));
+    if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+}
+
+/* ---------------- 錄音 + 音高 ---------------- */
+let mediaRec=null,chunks=[],stream=null,audioURL=null;
+const audio=new Audio();
+const IN_VIEWER=!!(window.claude&&typeof window.claude.use==="function");
+const IS_MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let recOnly=false;
+function alertMsg(html){const a=$("#alert");if(!html){a.hidden=true;a.innerHTML="";return}a.innerHTML=html;a.hidden=false}
+async function startRecording(solo){
+  if(IN_VIEWER){$("#recstate").textContent="錄音：線上版的麥克風由聽寫功能使用，無法另存聲音（可用「用手機錄音機」或獨立版）";return}
+  if(!solo&&IS_MOBILE&&NativeSR){$("#recstate").textContent="錄音：手機無法同時錄音和辨識，請另按「只錄音」";return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){$("#recstate").textContent="錄音：此瀏覽器不支援";return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    chunks=[];mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    mediaRec.onstop=()=>{const blob=new Blob(chunks,{type:mediaRec.mimeType||"audio/webm"});stream.getTracks().forEach(t=>t.stop());useAudio(blob)};
+    mediaRec.start();$("#recstate").textContent="錄音：錄製中";
+    if(!listening&&!recOnly)stopRecording();
+  }catch(e){$("#recstate").textContent="錄音：無法使用麥克風（"+(e&&e.name||"錯誤")+"）";
+    if(solo){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）";alertMsg(IS_IOS?"<b>無法錄音：</b>請到 iPhone「設定 → Safari → 麥克風」選擇「允許」或「詢問」，然後重新整理這個頁面。":"<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。")}
+    if(!dict&&!NativeSR)alertMsg("<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。");}
+}
+function stopRecording(){if(mediaRec&&mediaRec.state==="recording")mediaRec.stop()}
+function useAudio(blob){
+  if(recOnly){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）"}
+  if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(blob);audio.src=audioURL;
+  $("#play-mine").disabled=false;$("#recstate").textContent="錄音：已儲存 "+(blob.size/1024|0)+" KB";
+  analyzePitch(blob);
+}
+async function analyzePitch(blob){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+    const buf=await ac.decodeAudioData(await blob.arrayBuffer());ac.close&&ac.close();
+    const SR=16000,len=Math.ceil(buf.duration*SR);
+    const off=new OfflineAudioContext(1,len,SR);const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+    const x=(await off.startRendering()).getChannelData(0);
+    const W=640,hop=160,frames=[];let maxR=0;
+    for(let s=0;s+W<x.length;s+=hop){let e=0;for(let k=0;k<W;k++)e+=x[s+k]*x[s+k];const r=Math.sqrt(e/W);frames.push({s,r});if(r>maxR)maxR=r}
+    const minLag=Math.floor(SR/420),maxLag=Math.floor(SR/70);
+    frames.forEach(f=>{
+      f.f0=0;if(f.r<maxR*.12)return;
+      let e0=0;for(let k=0;k<W-maxLag;k++)e0+=x[f.s+k]*x[f.s+k];if(!e0)return;
+      let best=0,bl=0;
+      for(let lag=minLag;lag<=maxLag;lag++){let c=0,e1=0;for(let k=0;k<W-maxLag;k++){const b=x[f.s+k+lag];c+=x[f.s+k]*b;e1+=b*b}
+        const v=c/Math.sqrt(e0*e1+1e-12);if(v>best){best=v;bl=lag}}
+      if(best>.55)f.f0=SR/bl;
+    });
+    for(let i=2;i<frames.length-2;i++){const w=[frames[i-2].f0,frames[i-1].f0,frames[i].f0,frames[i+1].f0,frames[i+2].f0];if(frames[i].f0)frames[i].m=w.filter(Boolean).sort((a,b)=>a-b)[Math.floor(w.filter(Boolean).length/2)]}
+    drawPitch(frames.map((f,i)=>({t:i*hop/SR,f:f.m||0})),buf.duration);
+  }catch(e){drawPitch(null,0,"無法解析這段錄音的音高。")}
+}
+let lastPitch=null;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function drawPitch(pts,dur,msg){
+  if(pts!==undefined)lastPitch={pts,dur,msg};
+  const cv=$("#pitch"),dpr=window.devicePixelRatio||1,w=cv.clientWidth||600,h=190;
+  cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  g.font="12px "+css("--f-body");g.fillStyle=css("--muted");
+  const P=lastPitch;
+  if(!P||!P.pts){g.fillText(P&&P.msg?P.msg:"錄音後會在這裡畫出你的音高曲線，並和每個字的標準聲調走勢比較。",14,h/2);return}
+  const v=P.pts.filter(p=>p.f);if(v.length<5){g.fillText("沒有偵測到足夠的有聲片段，請大聲一點再錄一次。",14,h/2);return}
+  const fs=v.map(p=>p.f).sort((a,b)=>a-b),lo=fs[Math.floor(fs.length*.05)]*.92,hi=fs[Math.floor(fs.length*.95)]*1.08;
+  const t0=v[0].t,t1=v[v.length-1].t,padL=40,padR=12,top=14,bot=h-26;
+  const X=t=>padL+(t-t0)/(t1-t0||1)*(w-padL-padR),Y=f=>bot-(Math.log(f)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(bot-top);
+  g.strokeStyle=css("--line");g.lineWidth=1;
+  for(let l=1;l<=5;l++){const y=bot-(l-1)/4*(bot-top);g.beginPath();g.moveTo(padL,y);g.lineTo(w-padR,y);g.stroke();g.fillText(String(l),padL-16,y+4)}
+  // reference
+  const syl=syllables(state.target);
+  if(syl.length){
+    const tones=syl.map((s,i)=>{let t=s.tone;if(t===3&&syl[i+1]&&syl[i+1].tone===3)t=2;return t});
+    const seg=(t1-t0)/syl.length;g.strokeStyle=css("--ok");g.lineWidth=5;g.globalAlpha=.55;g.lineCap="round";
+    tones.forEach((tn,i)=>{
+      let tpl=TT[tn]||TT[0];if(tn===3&&i<tones.length-1)tpl=[[0,2],[1,1]];
+      const lvlY=l=>bot-(l-1)/4*(bot-top);const a=t0+seg*i+seg*.08,b=t0+seg*(i+1)-seg*.08;
+      g.beginPath();tpl.forEach(([u,l],k)=>{const xx=X(a+(b-a)*u),yy=lvlY(l);k?g.lineTo(xx,yy):g.moveTo(xx,yy)});g.stroke();
+      g.globalAlpha=1;g.fillStyle=css("--ink");g.fillText(syl[i].ch+" "+pm(syl[i]),X(a),h-8);g.globalAlpha=.55;
+    });
+    g.globalAlpha=1;
+  }
+  g.fillStyle=css("--ink");
+  P.pts.forEach(p=>{if(p.f&&p.t>=t0&&p.t<=t1&&p.f>=lo&&p.f<=hi){g.beginPath();g.arc(X(p.t),Y(p.f),1.8,0,7);g.fill()}});
+}
+window.addEventListener("resize",()=>drawPitch());
+
+/* ---------------- 語音辨識 ---------------- */
+const NativeSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false,buffer="",rec=null,stopTimer=null,dictNoLang=false,finalized=false;
+function engineName(){return dict?"Claude 聽寫":IN_VIEWER?"此視窗不提供麥克風":NativeSR?"瀏覽器語音辨識（"+langCode()+"）":"無（請手動輸入）"}
+let hadError=false;
+const VIEWER_HELP="這個視窗沒有提供麥克風給頁面使用。Claude 手機 app、桌面 app 的側邊預覽、Safari、Firefox 都會這樣。<br>請改用<b>電腦上的 Chrome 或 Edge</b>，在新分頁開啟 <span style=\"user-select:all\">https://claude.ai/artifact/QPDykHWYy9YQupuNSYeNFF</span>。在手機上可以點「用手機錄音機錄一段」分析音高，再用下方的手動輸入做診斷。";
+const DICT_ERR={not_granted:"<b>聽寫沒有被允許：</b>請在這個頁面的 Permissions（權限）選單中開啟「聽寫」，並確認瀏覽器允許 claude.ai 使用麥克風。",
+ dismissed:"<b>你關閉了權限詢問。</b>再按一次錄音鍵，然後選擇允許。",
+ rate_limited:"<b>聽寫暫時忙碌</b>（可能 Claude 的其他聽寫正在使用麥克風），請等幾秒再試。",
+ upstream_error:"<b>麥克風或語音服務出錯：</b>請確認麥克風已接上、沒有被其他程式（如視訊會議）佔用，然後再試。",
+ no_gesture:"<b>請直接點一下錄音鍵</b>再試一次。",
+ unavailable:"<b>這個帳號或語言目前無法使用聽寫。</b>"+"請改用獨立版（Chrome 開啟 index.html）或手動輸入。"};
+const SR_ERR={"not-allowed":IS_IOS?"<b>麥克風或語音辨識被封鎖：</b>請到 iPhone「設定 → Safari → 麥克風」允許使用，並確認「設定 → 一般 → 鍵盤 → 啟用聽寫」已開啟，然後重新整理。請用 Safari 開啟，不要在 LINE、微信等 App 內建的瀏覽器裡開。":"<b>麥克風被封鎖：</b>請點網址列左邊的鎖頭圖示，把「麥克風」設為允許，然後重新整理。",
+ "service-not-allowed":IS_IOS?"<b>語音辨識沒有開啟：</b>請到「設定 → 一般 → 鍵盤」開啟「啟用聽寫」，並用 Safari 開啟這個網頁。":"<b>這個瀏覽器不允許語音辨識服務。</b>請改用 Chrome 或 Edge。",
+ "audio-capture":"<b>找不到麥克風，或麥克風被其他程式佔用。</b>",
+ "network":"<b>語音辨識需要網路：</b>Chrome 會把聲音送到線上服務辨識，請確認已連上網路。",
+ "language-not-supported":"<b>這個瀏覽器不支援中文辨識。</b>請改用 Chrome。"};
+function showEngine(){$("#engine").textContent="辨識引擎："+engineName()}
+function setListening(on){
+  listening=on;$("#rec").classList.toggle("on",on);
+  $("#rec").setAttribute("aria-label",on?"停止並診斷":"開始錄音並辨識");
+  $("#rec-hint").textContent=on?"聆聽中…讀完按一下停止":"按下開始，讀完再按一次";
+}
+function startListening(){
+  buffer="";finalized=false;hadError=false;$("#live").textContent="";alertMsg("");
+  if(dict){
+    const opts=dictNoLang?{}:{language:"zh"};
+    dict.start(opts).catch(e=>{
+      const c=(e&&e.code)||"upstream_error";
+      if(c==="stopped")return;
+      hadError=true;setListening(false);
+      if(c==="unavailable"&&!dictNoLang){dictNoLang=true;alertMsg("<b>聽寫不支援指定的中文設定。</b>已改用你瀏覽器的預設語言，請再按一次錄音鍵。");return}
+      alertMsg(DICT_ERR[c]||DICT_ERR.upstream_error);
+    });
+  }else if(IN_VIEWER){alertMsg(VIEWER_HELP);return}
+  else if(NativeSR){
+    rec=new NativeSR();rec.lang=langCode();rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=false;
+    rec.onresult=ev=>{let fin="",inter="";for(const r of ev.results){if(r.isFinal)fin+=r[0].transcript;else inter+=r[0].transcript}buffer=fin;$("#live").textContent=fin+inter};
+    rec.onerror=ev=>{if(ev.error==="no-speech"||ev.error==="aborted")return;hadError=true;alertMsg(SR_ERR[ev.error]||("<b>辨識錯誤：</b>"+esc(ev.error)))};
+    rec.onend=()=>{stopRecording();finalize()};
+    try{rec.start()}catch(e){alertMsg("<b>辨識無法啟動。</b>請重新整理頁面再試。");return}
+  }else{alertMsg("<b>這個瀏覽器沒有語音辨識功能。</b>請使用電腦或 Android 上的 Chrome／Edge，或用下方的手動輸入。");return}
+  setListening(true);startRecording();
+  clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},15000);
+}
+function stopListening(){
+  clearTimeout(stopTimer);
+  if(dict){dict.stop().then(()=>finalize()).catch(()=>finalize())}
+  else if(rec){try{rec.stop()}catch(e){finalize()}}
+  stopRecording();
+}
+function finalize(){
+  if(finalized)return;finalized=true;setListening(false);
+  const heard=buffer.trim();
+  if(hadError&&!heard){$("#live").textContent="";return}
+  $("#live").textContent=heard?"辨識完成":"沒有聽到聲音，請靠近麥克風再試一次。";
+  if(!heard)return;
+  const res=diagnose(state.target,heard,state.acc);renderResult(res,heard,false);
+  if(lastPitch)drawPitch();
+}
+$("#rec").addEventListener("click",()=>{ if(listening)stopListening(); else startListening(); });
+
+/* ---------------- 事件 ---------------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-say]");if(b){say(b.dataset.say);return}
+  const it=e.target.closest(".items button");
+  if(it){state.cat=+it.dataset.c;state.item=+it.dataset.i;const c=DRILLS[state.acc][state.cat];const v=c.items[state.item];
+    setTarget(v[0],v[1],c.name);renderCats();}
+});
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  state.acc=b.dataset.acc;store.set("zyj-acc",state.acc);
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  state.cat=0;state.item=0;const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],c.name);renderCats();renderWeak();showEngine();
+}));
+$("#custom-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#custom-input").value.trim();if(!v)return;state.cat=-1;setTarget(v,"","自訂句子");renderCats()});
+$("#manual-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#manual-input").value.trim();const res=diagnose(state.target,v,state.acc);renderResult(res,v,false)});
+$("#play-std").addEventListener("click",()=>say(state.target.replace(/[，。！？、]/g," ")));
+$("#rec-only").addEventListener("click",()=>{
+  if(listening)return;
+  if(recOnly){recOnly=false;stopRecording();$("#rec-only").textContent="● 只錄音（分析聲調）";return}
+  recOnly=true;alertMsg("");$("#rec-only").textContent="■ 停止錄音";startRecording(true);
+});
+$("#play-mine").addEventListener("click",()=>{audio.currentTime=0;audio.play().catch(()=>{})});
+$("#upload").addEventListener("change",e=>{const f=e.target.files[0];if(f)useAudio(f)});
+$("#capture").addEventListener("change",e=>{const f=e.target.files[0];if(f){useAudio(f);$("details.manual").open=true}});
+
+/* ---------------- 啟動 ---------------- */
+function boot(){
+  $("#rec-only").hidden=IN_VIEWER;$("#capture-btn").hidden=!IN_VIEWER;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.acc===state.acc)));
+  const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],c.name);renderCats();renderWeak();showEngine();
+  const res=diagnose(c.items[0][0],c.items[0][1]||c.items[0][0],state.acc);renderResult(res,c.items[0][1],true);
+  drawPitch(null,0);
+}
+if(window.pinyinPro)boot();else window.addEventListener("load",boot);
+(async()=>{
+  try{
+    if(window.claude&&typeof window.claude.use==="function"){
+      const [d,t]=await Promise.all([window.claude.use("dictation"),window.claude.use("tts")]);
+      dict=d;tts=t;
+      if(dict){dict.onPartial(({text})=>{if(listening)$("#live").textContent=buffer+text});
+        dict.onFinal(({text})=>{buffer=(buffer?buffer+text:text.trimStart());$("#live").textContent=buffer});
+        dict.onState(({state:s,reason})=>{
+          if(s==="starting")$("#recstate").textContent="聽寫：啟動中（第一次會詢問權限）";
+          if(s==="listening")$("#recstate").textContent="聽寫：聆聽中";
+          if(s==="idle"){$("#recstate").textContent="聽寫：待命";
+            if(!listening)return;
+            if(!reason||["stopped","viewer_stopped","hidden","time_limit"].includes(reason))finalize();
+            else{hadError=true;setListening(false);alertMsg(DICT_ERR[reason]||DICT_ERR.upstream_error)}}});}
+      else if(IN_VIEWER)alertMsg(VIEWER_HELP);
+      showEngine();
+    }
+  }catch(e){}
+})();
+})();
+</script>
+
+</body>
+</html>
