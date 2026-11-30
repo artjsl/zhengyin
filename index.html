@@ -6,7 +6,7 @@
 <style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
 </head>
 <body>
-<title>正音鏡</title>
+<title>正音鏡 Mandarin Mirror</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -41,10 +41,13 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;padding:6px 16px;border-radius:999px;font-weight:500;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.hdr-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg.lang button{padding:6px 12px;font-family:var(--f-mono);font-size:13px}
+@media (max-width:520px){.seg button{padding:6px 10px;font-size:13px}}
 .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
 aside.drills{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
-@media (max-width:860px){aside.drills{position:static}}
+@media (max-width:860px){aside.drills{position:static;order:2}main{order:1}}
 .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0}
 .cat{border-top:1px solid var(--line);padding-top:10px}
 .cat h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
@@ -79,7 +82,8 @@ main{display:flex;flex-direction:column;gap:20px;min-width:0}
 .mic small{color:var(--muted);font-size:12px}
 .status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
 .status .live{color:var(--ink);font-size:16px}
-.engsel{font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.engsel{font-size:12px;display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%;min-width:0}
+.engsel select,#model-select{max-width:100%;min-width:0}
 .engsel select,#model-select{font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:2px 6px}
 #preload{font-size:12px;padding:3px 10px}
 .alert{grid-column:1/-1;border:1px solid var(--bad);background:var(--bad-soft);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;margin:0}
@@ -171,34 +175,41 @@ table.cmp .m{font-family:var(--f-mono)}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>正音鏡</h1>
-      <p>普通話／國語發音診斷 · 錄音、語音辨識、口腔部位圖</p>
+      <h1 data-en="Mandarin Mirror">正音鏡</h1>
+      <p data-en="Mandarin pronunciation diagnosis · recording, speech recognition, articulation diagrams">普通話／國語發音診斷 · 錄音、語音辨識、口腔部位圖</p>
     </div>
-    <div class="seg" role="group" aria-label="選擇口音類型">
-      <button id="acc-hk" data-acc="hk" aria-pressed="true">港式口音</button>
-      <button id="acc-tw" data-acc="tw" aria-pressed="false">台式口音</button>
+    <div class="hdr-ctl">
+      <div class="seg acc" role="group" aria-label="選擇口音類型" data-en-al="Choose your accent background">
+        <button id="acc-hk" data-acc="hk" aria-pressed="true" data-en="HK / Cantonese">港式口音</button>
+        <button id="acc-tw" data-acc="tw" aria-pressed="false" data-en="Taiwan">台式口音</button>
+        <button id="acc-en" data-acc="en" aria-pressed="false" data-en="English speakers">英語母語</button>
+      </div>
+      <div class="seg lang" role="group" aria-label="介面語言 Interface language">
+        <button id="lang-zh" data-lang="zh" aria-pressed="true">中文</button>
+        <button id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
   <div class="layout">
-    <aside class="drills" aria-label="練習題庫">
+    <aside class="drills" aria-label="練習題庫" data-en-al="Practice drills">
       <p class="lbl" id="drill-title">港式常見難點</p>
       <div id="cats"></div>
       <div class="cat">
-        <h3>自訂句子</h3>
+        <h3 data-en="Your own sentence">自訂句子</h3>
         <form class="custom" id="custom-form">
-          <input id="custom-input" type="text" placeholder="輸入想練習的中文" maxlength="40">
-          <button class="btn" type="submit">練習</button>
+          <input id="custom-input" type="text" placeholder="輸入想練習的中文" data-en-ph="Type Chinese to practice" maxlength="40">
+          <button class="btn" type="submit" data-en="Practice">練習</button>
         </form>
       </div>
       <div class="cat">
-        <h3>我的常見錯誤</h3>
+        <h3 data-en="My frequent errors">我的常見錯誤</h3>
         <div class="weak" id="weak"><span style="background:none;color:var(--muted);padding:0">練習後會統計在這裡</span></div>
       </div>
     </aside>
 
     <main>
-      <section class="card practice" aria-label="練習卡">
+      <section class="card practice" aria-label="練習卡" data-en-al="Practice card">
         <div>
           <p class="lbl" id="cat-name">翹舌 zh ch sh</p>
           <div class="target" id="target"></div>
@@ -211,64 +222,64 @@ table.cmp .m{font-family:var(--f-mono)}
           <small id="rec-hint">按下開始，讀完再按一次</small>
         </div>
         <div class="tools">
-          <button class="btn" id="play-std" type="button">▶ 標準發音</button>
-          <button class="btn" id="play-mine" type="button" disabled>▶ 我的錄音</button>
+          <button class="btn" id="play-std" type="button" data-en="▶ Model audio">▶ 標準發音</button>
+          <button class="btn" id="play-mine" type="button" disabled data-en="▶ My recording">▶ 我的錄音</button>
           <button class="btn" id="rec-only" type="button">● 只錄音（分析聲調）</button>
-          <label class="btn" for="capture" id="capture-btn">用手機錄音機錄一段</label>
+          <label class="btn" for="capture" id="capture-btn" data-en="Record with phone recorder">用手機錄音機錄一段</label>
           <input id="capture" type="file" accept="audio/*" capture hidden>
-          <label class="btn" for="upload">上傳錄音檔分析</label>
+          <label class="btn" for="upload" data-en="Analyze an audio file">上傳錄音檔分析</label>
           <input id="upload" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.webm,.flac,.caf,.amr,.3gp,.mp4,.mov" hidden>
         </div>
         <p class="alert" id="alert" role="alert" hidden></p>
         <div class="status" id="status">
-          <span class="pill" id="engine">辨識引擎：載入中</span>
-          <label class="engsel" id="engsel" hidden>辨識引擎
+          <span class="pill" id="engine">辨識引擎：載入中 Loading</span>
+          <label class="engsel" id="engsel" hidden><span data-en="Recognizer">辨識引擎</span>
             <select id="engine-select">
-              <option value="browser">瀏覽器語音辨識</option>
-              <option value="whisper">手機內建模型（Whisper，任何瀏覽器）</option>
+              <option value="browser" data-en="Browser speech recognition">瀏覽器語音辨識</option>
+              <option value="whisper" data-en="On-device model (Whisper, any browser)">手機內建模型（Whisper，任何瀏覽器）</option>
             </select>
           </label>
-          <select id="model-select" hidden aria-label="模型大小">
-            <option value="onnx-community/whisper-base">標準模型（約 80 MB）</option>
-            <option value="onnx-community/whisper-tiny">快速模型（約 40 MB，較不準）</option>
+          <select id="model-select" hidden aria-label="模型大小" data-en-al="Model size">
+            <option value="onnx-community/whisper-base" data-en="Standard model (~80 MB)">標準模型（約 80 MB）</option>
+            <option value="onnx-community/whisper-tiny" data-en="Fast model (~40 MB, less accurate)">快速模型（約 40 MB，較不準）</option>
           </select>
-          <button class="btn" id="preload" type="button" hidden>預先下載模型</button>
+          <button class="btn" id="preload" type="button" hidden data-en="Download model now">預先下載模型</button>
           <span class="pill" id="recstate">錄音：待命</span>
           <span class="live" id="live"></span>
         </div>
         <details class="manual">
-          <summary>沒有麥克風？手動輸入辨識結果來測試診斷</summary>
+          <summary data-en="No microphone? Type what was heard to test the diagnosis">沒有麥克風？手動輸入辨識結果來測試診斷</summary>
           <form class="row" id="manual-form">
-            <input id="manual-input" type="text" placeholder="例如：私人">
-            <button class="btn" type="submit">診斷</button>
+            <input id="manual-input" type="text" placeholder="例如：私人" data-en-ph="e.g. 私人">
+            <button class="btn" type="submit" data-en="Diagnose">診斷</button>
           </form>
         </details>
       </section>
 
-      <section class="card" aria-label="診斷結果">
+      <section class="card" aria-label="診斷結果" data-en-al="Diagnosis">
         <div class="sec-h">
-          <h2>診斷結果 <span class="sample" id="sample-tag">範例</span></h2>
+          <h2><span data-en="Diagnosis">診斷結果</span> <span class="sample" id="sample-tag" data-en="SAMPLE">範例</span></h2>
           <span class="score" id="score">—</span>
         </div>
         <p class="heard" id="heard"></p>
         <div class="align" id="align"></div>
       </section>
 
-      <section class="card" aria-label="音高曲線">
-        <div class="sec-h"><h2>聲調比較圖</h2><span class="note">錄音後自動分析</span></div>
+      <section class="card" aria-label="音高曲線" data-en-al="Pitch contour">
+        <div class="sec-h"><h2 data-en="Tone comparison">聲調比較圖</h2><span class="note" data-en="Analyzed after recording">錄音後自動分析</span></div>
         <div class="pitchbox"><canvas id="pitch" width="900" height="190"></canvas></div>
         <div class="legend">
-          <span><i style="background:var(--ink)"></i>你的音高</span>
-          <span><i style="background:var(--ok)"></i>標準聲調走勢（按你的音域換算）</span>
+          <span><i style="background:var(--ink)"></i><span data-en="Your pitch">你的音高</span></span>
+          <span><i style="background:var(--ok)"></i><span data-en="Target tone shape (scaled to your voice range)">標準聲調走勢（按你的音域換算）</span></span>
         </div>
       </section>
 
-      <section aria-label="錯誤分析">
-        <div class="sec-h"><h2>錯誤音分析</h2><span class="note">紅色虛線＝你發出的音　綠色實線＝正確的音</span></div>
+      <section aria-label="錯誤分析" data-en-al="Error analysis">
+        <div class="sec-h"><h2 data-en="Error analysis">錯誤音分析</h2><span class="note" data-en="Red dashed = what you said · Green solid = target">紅色虛線＝你發出的音　綠色實線＝正確的音</span></div>
         <div class="dxlist" id="dx"></div>
       </section>
 
-      <p class="note">辨識結果來自語音轉文字服務，它會偏向猜出常見詞語，所以輕微的口音可能被自動「修正」而沒有被抓到。用題庫裡的最小對比詞（例如「詩人／私人」）練習最準確。音高圖是自動估算，僅供參考。</p>
+      <p class="note" data-en="Speech recognition tends to guess common words, so a mild accent can be silently “corrected” and missed. Minimal pairs from the drill list (e.g. 詩人 / 私人) give the most reliable results. The pitch chart is an automatic estimate.">辨識結果來自語音轉文字服務，它會偏向猜出常見詞語，所以輕微的口音可能被自動「修正」而沒有被抓到。用題庫裡的最小對比詞（例如「詩人／私人」）練習最準確。音高圖是自動估算，僅供參考。</p>
     </main>
   </div>
 </div>
@@ -281,30 +292,53 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+/* ---------------- 介面語言 Interface language ---------------- */
+let LANG=(()=>{const v=store.get("zyj-lang",null);if(v==="zh"||v==="en")return v;return /^zh/i.test(navigator.language||"")?"zh":"en"})();
+const L=(zh,en)=>LANG==="en"?en:zh;
+const tr=(o,k)=>LANG==="en"&&o&&o[k+"_en"]!=null?o[k+"_en"]:o[k];
+function applyStaticLang(){
+  document.documentElement.lang=LANG==="en"?"en":"zh-Hant";
+  document.querySelectorAll("[data-en]").forEach(el=>{if(el.dataset.zh==null)el.dataset.zh=el.textContent;el.textContent=LANG==="en"?el.dataset.en:el.dataset.zh});
+  document.querySelectorAll("[data-en-ph]").forEach(el=>{if(el.dataset.zhPh==null)el.dataset.zhPh=el.getAttribute("placeholder")||"";el.setAttribute("placeholder",LANG==="en"?el.dataset.enPh:el.dataset.zhPh)});
+  document.querySelectorAll("[data-en-al]").forEach(el=>{if(el.dataset.zhAl==null)el.dataset.zhAl=el.getAttribute("aria-label")||"";el.setAttribute("aria-label",LANG==="en"?el.dataset.enAl:el.dataset.zhAl)});
+  document.querySelectorAll(".seg.lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));
+}
+
 /* ---------------- 題庫 ---------------- */
 const DRILLS={
  hk:[
-  {name:"翹舌 zh ch sh",items:[["詩人","私人"],["主力","阻力"],["商業","桑葉"],["推遲","推辭"],["初步","粗布"],["四十四",""]]},
-  {name:"n／l 不分",items:[["牛奶",""],["女客","旅客"],["無奈","無賴"],["年代","連帶"],["留念","留戀"],["南部","藍布"]]},
-  {name:"前後鼻音",items:[["人民","人名"],["信服","幸福"],["陳舊","成就"],["開飯","開放"],["擔心","當心"]]},
-  {name:"撮口音 ü",items:[["名譽","名義"],["通訊","通信"],["魚",""],["去",""],["綠色",""]]},
-  {name:"捲舌音 r",items:[["熱","夜"],["肉","又"],["讓","樣"],["日本",""],["容易",""]]},
-  {name:"h(u) 與 f",items:[["花","發"],["黃","房"],["灰","飛"],["歡迎",""],["蝴蝶",""]]},
-  {name:"聲調",items:[["買","賣"],["湯","糖"],["練習","聯繫"],["問","吻"]]},
-  {name:"綜合句子",items:[["四是四，十是十",""],["我是香港人，喜歡吃牛肉麵",""],["日本的熱水很容易買到",""]]}
+  {name:"翹舌 zh ch sh",en:"Retroflex zh ch sh",items:[["詩人","私人"],["主力","阻力"],["商業","桑葉"],["推遲","推辭"],["初步","粗布"],["四十四",""]]},
+  {name:"n／l 不分",en:"n vs l",items:[["牛奶",""],["女客","旅客"],["無奈","無賴"],["年代","連帶"],["留念","留戀"],["南部","藍布"]]},
+  {name:"前後鼻音",en:"Nasal endings -n / -ng",items:[["人民","人名"],["信服","幸福"],["陳舊","成就"],["開飯","開放"],["擔心","當心"]]},
+  {name:"撮口音 ü",en:"Rounded ü",items:[["名譽","名義"],["通訊","通信"],["魚",""],["去",""],["綠色",""]]},
+  {name:"捲舌音 r",en:"Retroflex r",items:[["熱","夜"],["肉","又"],["讓","樣"],["日本",""],["容易",""]]},
+  {name:"h(u) 與 f",en:"h(u) vs f",items:[["花","發"],["黃","房"],["灰","飛"],["歡迎",""],["蝴蝶",""]]},
+  {name:"聲調",en:"Tones",items:[["買","賣"],["湯","糖"],["練習","聯繫"],["問","吻"]]},
+  {name:"綜合句子",en:"Sentences",items:[["四是四，十是十",""],["我是香港人，喜歡吃牛肉麵",""],["日本的熱水很容易買到",""]]}
  ],
  tw:[
-  {name:"捲舌 zh ch sh",items:[["詩人","私人"],["支援","資源"],["找到","早到"],["樹苗","素描"],["吃飯",""],["老師",""]]},
-  {name:"後鼻音 -ing -eng",items:[["金魚","鯨魚"],["人民","人名"],["陳舊","成就"],["風箏",""],["朋友",""],["清晨",""]]},
-  {name:"f 與 h",items:[["飛","灰"],["發","花"],["房","黃"],["風","烘"],["飛機",""]]},
-  {name:"r 與 l",items:[["入口","路口"],["熱","樂"],["肉","漏"],["讓","浪"],["熱情",""]]},
-  {name:"n／l 不分",items:[["男女",""],["無奈","無賴"],["年代","連帶"],["留念","留戀"]]},
-  {name:"撮口音 ü",items:[["名譽","名義"],["魚",""],["下雨",""]]},
-  {name:"聲調",items:[["買","賣"],["湯","糖"],["練習","聯繫"],["問","吻"]]},
-  {name:"綜合句子",items:[["這裡的人都很熱情",""],["飛機上的風景很漂亮",""],["請到入口排隊",""]]}
+  {name:"捲舌 zh ch sh",en:"Retroflex zh ch sh",items:[["詩人","私人"],["支援","資源"],["找到","早到"],["樹苗","素描"],["吃飯",""],["老師",""]]},
+  {name:"後鼻音 -ing -eng",en:"Back nasal -ing / -eng",items:[["金魚","鯨魚"],["人民","人名"],["陳舊","成就"],["風箏",""],["朋友",""],["清晨",""]]},
+  {name:"f 與 h",en:"f vs h",items:[["飛","灰"],["發","花"],["房","黃"],["風","烘"],["飛機",""]]},
+  {name:"r 與 l",en:"r vs l",items:[["入口","路口"],["熱","樂"],["肉","漏"],["讓","浪"],["熱情",""]]},
+  {name:"n／l 不分",en:"n vs l",items:[["男女",""],["無奈","無賴"],["年代","連帶"],["留念","留戀"]]},
+  {name:"撮口音 ü",en:"Rounded ü",items:[["名譽","名義"],["魚",""],["下雨",""]]},
+  {name:"聲調",en:"Tones",items:[["買","賣"],["湯","糖"],["練習","聯繫"],["問","吻"]]},
+  {name:"綜合句子",en:"Sentences",items:[["這裡的人都很熱情",""],["飛機上的風景很漂亮",""],["請到入口排隊",""]]}
+ ],
+ en:[
+  {name:"四聲",en:"The four tones",items:[["媽",""],["麻","馬"],["馬","麻"],["罵","媽"],["買","賣"],["湯","糖"],["你好",""],["謝謝",""]]},
+  {name:"送氣／不送氣",en:"Aspiration b/p d/t g/k",items:[["爸","怕"],["肚","兔"],["哥","科"],["大","他"],["跑步",""],["弟弟",""]]},
+  {name:"j q x",en:"j q x",items:[["雞","知"],["七","吃"],["西","詩"],["去","處"],["謝謝",""],["學生",""]]},
+  {name:"zh ch sh r",en:"zh ch sh r",items:[["知","雞"],["吃","七"],["是","戲"],["熱",""],["中國",""],["老師",""]]},
+  {name:"拼音陷阱 c z q x",en:"Pinyin traps c z q x",items:[["草","考"],["參","刊"],["次","四"],["在",""],["字",""],["錯",""]]},
+  {name:"撮口音 ü",en:"Rounded ü",items:[["綠","路"],["女","怒"],["雨","五"],["魚",""],["去",""]]},
+  {name:"h 與零聲母",en:"Mandarin h",items:[["好","襖"],["喝",""],["很好",""],["漢語",""],["火車",""]]},
+  {name:"綜合句子",en:"Sentences",items:[["你好，我叫大衛",""],["我是美國人，我在學中文",""],["謝謝你的幫忙",""],["請問洗手間在哪裡",""]]}
  ]
 };
-const ACC_NAME={hk:"港式",tw:"台式"};
+const accName=a=>({hk:L("港式","Hong Kong (Cantonese)"),tw:L("台式","Taiwanese"),en:L("英語母語","English")})[a]||a;
+const catName=c=>LANG==="en"?(c.en||c.name):c.name;
 
 /* ---------------- 拼音工具 ---------------- */
 const INI=["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
@@ -345,8 +379,11 @@ function mark(py,tone){
   return py.slice(0,idx)+M[py[idx]][tone-1]+py.slice(idx+1);
 }
 const pm=s=>mark(s.py,s.tone);
-const TONE_NAME=["輕聲","第一聲（陰平）","第二聲（陽平）","第三聲（上聲）","第四聲（去聲）"];
+const TONE_NAME_ZH=["輕聲","第一聲（陰平）","第二聲（陽平）","第三聲（上聲）","第四聲（去聲）"];
+const TONE_NAME_EN=["neutral tone","1st tone (high level)","2nd tone (rising)","3rd tone (dipping)","4th tone (falling)"];
+const toneName=t=>(LANG==="en"?TONE_NAME_EN:TONE_NAME_ZH)[t];
 const TONE_CHAO=["輕","55","35","214","51"];
+const toneChao=t=>t===0?L("輕","short"):TONE_CHAO[t];
 
 /* ---------------- 發音部位資料 ---------------- */
 const TONGUE={
@@ -403,6 +440,45 @@ const FIN={
  ID:{t:"iD",lips:"spread",vel:"up",c:[56,102],place:"舌尖＋上齒背",manner:"舌尖前元音（資、此、思的 i）",how:"保持 z/c/s 的舌位，舌尖在上齒背後面，聲帶振動延長。"},
  IR:{t:"iR",lips:"neutral",vel:"up",c:[74,86],place:"舌尖翹起",manner:"舌尖後元音（知、吃、詩的 i）",how:"保持 zh/ch/sh 的翹舌舌位，聲帶振動延長。"}
 };
+const ART_EN={
+ b:["Both lips","Unaspirated stop","Close both lips, then release gently with no puff of air. It sounds like the p in “spy”, not the b in “bay”."],
+ p:["Both lips","Aspirated stop","Close both lips and release with a strong puff of air, like the p in “pie”. Hold a tissue in front of your mouth: it should move."],
+ m:["Both lips","Nasal","Close your lips and let the air flow out through your nose, like English m."],
+ f:["Upper teeth + lower lip","Fricative","Touch your upper teeth lightly to your lower lip and push air through, like English f. Do not round your lips."],
+ d:["Tongue tip + gum ridge","Unaspirated stop","Tongue tip on the ridge behind your upper teeth, release with no puff of air, like the t in “stop”."],
+ t:["Tongue tip + gum ridge","Aspirated stop","Tongue tip on the gum ridge, release with a strong puff of air, like the t in “top”."],
+ n:["Tongue tip + gum ridge","Nasal","Tongue tip on the gum ridge, soft palate lowered so the air goes out through the nose."],
+ l:["Tongue tip + gum ridge","Lateral","Tongue tip on the gum ridge, air flows around the sides of the tongue. Keep it light, not the dark l of “full”."],
+ g:["Back of tongue + soft palate","Unaspirated stop","Raise the back of the tongue against the soft palate and release with no puff, like the k in “sky”."],
+ k:["Back of tongue + soft palate","Aspirated stop","Back of the tongue against the soft palate, release with a strong puff of air, like the k in “kite”."],
+ h:["Back of tongue + soft palate","Fricative","Raise the back of the tongue close to the soft palate and push air through the gap. It is rougher than English h, close to the ch in Scottish “loch”."],
+ j:["Front of tongue + hard palate","Unaspirated affricate","Tongue tip down behind the lower teeth, front of the tongue pressed to the hard palate, lips spread. No puff of air. Not like English j."],
+ q:["Front of tongue + hard palate","Aspirated affricate","Same tongue position as j (tip down, front of tongue up) with a strong puff of air. Not like English q or ch."],
+ x:["Front of tongue + hard palate","Fricative","Tongue tip down behind the lower teeth, front of the tongue close to the hard palate, lips spread. Between English s and sh. Not like x in “box”."],
+ zh:["Tongue tip curled up + front of hard palate","Unaspirated affricate","Curl the tongue tip up and back to touch just behind the gum ridge, release with no puff of air. Like j in “judge” with the tongue curled further back."],
+ ch:["Tongue tip curled up + front of hard palate","Aspirated affricate","Curl the tongue tip up behind the gum ridge and release with a strong puff of air, like ch in “church” with the tongue further back."],
+ sh:["Tongue tip curled up + front of hard palate","Fricative","Curl the tongue tip up toward the roof of the mouth without touching, and push air through. Like sh in “shirt” with the tongue further back and lips not rounded."],
+ r:["Tongue tip curled up + front of hard palate","Voiced fricative","Same tongue position as sh, but with your voice on. Do not round your lips like English r."],
+ z:["Tongue tip + back of upper teeth","Unaspirated affricate","Tongue flat, tip behind the upper teeth: a short “dz” sound, like ds in “beds”. No puff of air."],
+ c:["Tongue tip + back of upper teeth","Aspirated affricate","Pinyin c is NOT k or s: it is “ts” as in “cats”, with a strong puff of air."],
+ s:["Tongue tip + back of upper teeth","Fricative","Tongue flat behind the upper teeth, like English s."],
+ "":["(no initial)","Starts with the vowel","No initial consonant: start directly with the vowel."]
+};
+const FIN_EN={
+ N:["Ending: tongue tip + gum ridge","Front nasal -n","After the vowel, close with the tongue tip on the gum ridge and let air out through the nose. Finish with the tongue at the front."],
+ NG:["Ending: back of tongue + soft palate","Back nasal -ng","After the vowel, raise the back of the tongue to the soft palate (like ng in “sing”), keep the tip down, and keep the mouth slightly open."],
+ I:["Front of tongue raised","High front vowel i (spread lips)","Like “ee” in “see”, lips spread. Keep it pure, without a glide."],
+ Ü:["Front of tongue raised + rounded lips","High front rounded vowel ü","Say “ee”, keep the tongue still, then round and push your lips forward as if whistling. It is not “oo”."],
+ U:["Back of tongue raised + rounded lips","High back vowel u","Like “oo” in “food”, with lips well rounded."],
+ O:["Back of tongue mid-high + rounded lips","Back vowel o","Tongue pulled back, lips slightly rounded, roughly “aw” moving toward “o”."],
+ E:["Back of tongue mid-high, lips spread","Back unrounded vowel e","Like the “u” in “duh” said further back. Not the e of “bed”."],
+ A:["Tongue lowest","Low vowel a","Open wide, like “a” in “father”."],
+ ER:["Tongue tip curled","Retroflex vowel er","Say “uh” and curl the tongue tip up, like American “er”."],
+ ID:["Tongue tip + back of upper teeth","Buzzing -i after z c s","After z, c, s the letter i is NOT “ee”: hold the z/c/s tongue position and buzz, like the end of “beds” held long."],
+ IR:["Tongue tip curled up","Retroflex -i after zh ch sh r","After zh, ch, sh, r the letter i is NOT “ee”: keep the tongue curled and voice it, close to the r of “shirr”."]
+};
+Object.keys(ART_EN).forEach(k=>{const[a,b,c]=ART_EN[k];Object.assign(ART[k],{place_en:a,manner_en:b,how_en:c})});
+Object.keys(FIN_EN).forEach(k=>{const[a,b,c]=FIN_EN[k];Object.assign(FIN[k],{place_en:a,manner_en:b,how_en:c})});
 function finKey(fin,ini){
   if(/ng$/.test(fin))return "NG"; if(/n$/.test(fin))return "N";
   if(fin==="i"&&/^(z|c|s)$/.test(ini))return "ID";
@@ -412,34 +488,77 @@ function finKey(fin,ini){
   if(/^(u|ou|iou)$/.test(fin))return "U"; if(fin==="i")return "I";
   return "E";
 }
-const iniLabel=i=>i||"零聲母";
+const iniLabel=i=>i||L("零聲母","no initial");
 
 /* ---------------- 錯誤規則 ---------------- */
 const RULES=[
  {id:"retro2flat",type:"ini",acc:["hk","tw"],test:(t,h)=>({zh:"z",ch:"c",sh:"s"})[t.ini]===h.ini,
+  title_en:"Retroflex zh/ch/sh said as flat z/c/s",tip_en:"Put the tongue tip behind the upper teeth for s, then slide it back and up past the gum ridge: that is sh. Alternate 四 sì and 是 shì, 三 sān and 山 shān.",
   title:"翹舌音發成平舌音",tip:"先把舌尖放在上齒背發 s，再把舌尖慢慢往後上方滑，越過齒齦停在硬顎前部，就會變成 sh。交替練「四 sì — 是 shì」「三 sān — 山 shān」。"},
  {id:"flat2retro",type:"ini",acc:["tw","hk"],test:(t,h)=>({z:"zh",c:"ch",s:"sh"})[t.ini]===h.ini,
+  title_en:"Flat z/c/s over-curled into zh/ch/sh",tip_en:"For z, c, s the tongue stays flat behind the upper teeth. Practise 自 zì, 此 cǐ, 私 sī with the tip touching your teeth.",
   title:"平舌音誤發成翹舌音（矯枉過正）",tip:"z、c、s 的舌尖是平伸的，貼在上齒背後面，不需要捲。練「自 zì、此 cǐ、私 sī」時讓舌尖一直留在牙齒後面。"},
  {id:"n2l",type:"ini",acc:["hk","tw"],test:(t,h)=>t.ini==="n"&&h.ini==="l",
+  title_en:"Nasal n said as l",tip_en:"Pinch your nose and try n: if the sound is blocked, the air is correctly going through your nose. Practise 牛奶 niúnǎi and 女 nǚ.",
   title:"鼻音 n 發成邊音 l",tip:"捏住鼻子試發 n：如果發不出來或聲音悶住，代表氣流確實走鼻腔，這就對了。練「牛奶 niúnǎi」「女 nǚ」。"},
  {id:"l2n",type:"ini",acc:["hk","tw"],test:(t,h)=>t.ini==="l"&&h.ini==="n",
+  title_en:"l said as nasal n",tip_en:"For l the soft palate is raised, so it should sound the same with your nose pinched. Practise 藍 lán and 旅 lǚ.",
   title:"邊音 l 發成鼻音 n",tip:"發 l 時軟顎要抬起擋住鼻腔，捏住鼻子也應該能順利發出。練「藍 lán」「旅 lǚ」。"},
  {id:"ng2n",type:"fin",acc:["tw","hk"],test:(t,h)=>/ng$/.test(t.fin)&&/n$/.test(h.fin)&&!/ng$/.test(h.fin),
+  title_en:"Back nasal -ng said as front -n",tip_en:"Do not touch the gum ridge with the tongue tip; raise the back of the tongue instead, like the end of “sing”. Compare 金 jīn and 京 jīng.",
   title:"後鼻音 -ng 發成前鼻音 -n",tip:"收音時舌尖不要碰上齒齦，改讓舌根往上抬碰軟顎，嘴巴保持微開。對比「金 jīn — 京 jīng」「陳 chén — 成 chéng」。"},
  {id:"n2ng",type:"fin",acc:["hk"],test:(t,h)=>/n$/.test(t.fin)&&!/ng$/.test(t.fin)&&/ng$/.test(h.fin),
+  title_en:"Front nasal -n said as back -ng",tip_en:"Close with the tongue tip pressed to the gum ridge, mouth almost shut. Compare 飯 fàn and 放 fàng.",
   title:"前鼻音 -n 發成後鼻音 -ng",tip:"收音時用舌尖頂住上齒齦，結束時舌尖停在前面、嘴巴幾乎閉上。對比「飯 fàn — 放 fàng」。"},
  {id:"u2i",type:"fin",acc:["hk","tw"],test:(t,h)=>t.fin.includes("ü")&&h.fin===t.fin.replace("ü","i"),
+  title_en:"ü said as i (lips not rounded)",tip_en:"Hold a long “ee”, keep the tongue still, then round your lips forward: that is ü. Practise 義 yì → 譽 yù.",
   title:"撮口音 ü 發成 i（嘴唇沒有圓起來）",tip:"先發長長的 i，舌頭保持不動，再把嘴唇慢慢撮圓向前，就變成 ü。練「義 yì → 譽 yù」。"},
  {id:"r2y",type:"ini",acc:["hk"],skipFin:true,test:(t,h)=>t.ini==="r"&&h.ini==="",
+  title_en:"Retroflex r said as y",tip_en:"Say sh, keep the tongue curled, then turn your voice on: that is r. Practise sh → r → 熱 rè.",
   title:"捲舌音 r 發成 y（零聲母）",tip:"先發 sh，保持舌尖翹起的位置，再讓聲帶振動，就是 r。練「sh — r — 熱 rè」。"},
  {id:"r2l",type:"ini",acc:["tw"],skipFin:true,test:(t,h)=>t.ini==="r"&&h.ini==="l",
+  title_en:"Retroflex r said as l",tip_en:"l taps the gum ridge; for r curl the tip further back without touching and keep the sound going. Compare 路口 lù and 入口 rù.",
   title:"捲舌音 r 發成 l",tip:"l 是舌尖碰齒齦後彈開；r 的舌尖翹得更後面，而且不碰上顎，留一條縫持續發聲。練「路口 lù — 入口 rù」。"},
  {id:"hu2f",type:"ini",acc:["hk"],skipFin:true,test:(t,h)=>t.ini==="h"&&/^u/.test(t.fin)&&h.ini==="f",
+  title_en:"h(u) said as f",tip_en:"h comes from the back of the tongue; the teeth never touch the lip. Then round the lips for u. Compare 花 huā and 發 fā.",
   title:"h(u) 發成 f",tip:"h 是喉嚨後面（舌根）發出的摩擦，上齒完全不碰下唇；接著嘴唇收圓發 u。練「花 huā — 發 fā」時用手指輕按下唇，確認牙齒沒碰到。"},
  {id:"f2h",type:"ini",acc:["tw"],skipFin:true,test:(t,h)=>t.ini==="f"&&h.ini==="h",
-  title:"f 發成 h(u)",tip:"f 要用上齒輕咬下唇內側，嘴唇不要收圓。對著鏡子練「飛 fēi」，確認看得到上齒碰著下唇。"}
+  title_en:"f said as h(u)",tip_en:"Rest your upper teeth on your lower lip for f and keep the lips unrounded. Check in a mirror while saying 飛 fēi.",
+  title:"f 發成 h(u)",tip:"f 要用上齒輕咬下唇內側，嘴唇不要收圓。對著鏡子練「飛 fēi」，確認看得到上齒碰著下唇。"},
+ /* ---- 英語母語者常見 English-speaker patterns ---- */
+ {id:"asp",type:"ini",acc:["en"],test:(t,h)=>{const P={b:"p",p:"b",d:"t",t:"d",g:"k",k:"g",z:"c",c:"z",zh:"ch",ch:"zh",j:"q",q:"j"};return P[t.ini]===h.ini},
+  title:"送氣／不送氣混淆",tip:"中文分的是「有沒有噴氣」，不是清濁。拿一張紙放在嘴前：b d g 紙不動，p t k 紙會動。對比「爸 bà — 怕 pà」。",
+  title_en:"Aspiration mix-up (b/p, d/t, g/k)",tip_en:"Mandarin contrasts puff vs no puff, not voiced vs voiceless. Hold a tissue in front of your mouth: it stays still for b d g and moves for p t k. Compare 爸 bà and 怕 pà."},
+ {id:"palatal2retro",type:"ini",acc:["en"],test:(t,h)=>({j:"zh",q:"ch",x:"sh"})[t.ini]===h.ini,
+  title:"j q x 發成 zh ch sh",tip:"j q x 的舌尖要放在下齒背後面，用舌面貼近硬顎，嘴角展開像微笑。不要用英文 j、ch、sh 的舌位。對比「西 xī — 詩 shī」。",
+  title_en:"j q x said like zh ch sh",tip_en:"For j q x the tongue tip stays DOWN behind your lower teeth and the front of the tongue rises, with a smile-shaped mouth. Do not use your English j/ch/sh. Compare 西 xī and 詩 shī."},
+ {id:"retro2palatal",type:"ini",acc:["en"],test:(t,h)=>({zh:"j",ch:"q",sh:"x",r:""})[t.ini]===h.ini&&t.ini!=="r",
+  title:"zh ch sh 發成 j q x",tip:"zh ch sh 的舌尖要翹起來往後頂，不是放在下齒後面。對比「知 zhī — 雞 jī」。",
+  title_en:"zh ch sh said like j q x",tip_en:"For zh ch sh the tongue tip curls UP and back; it does not rest behind the lower teeth. Compare 知 zhī and 雞 jī."},
+ {id:"c2k",type:"ini",acc:["en"],test:(t,h)=>t.ini==="c"&&h.ini==="k",
+  title:"拼音 c 讀成英文的 k",tip:"拼音 c 讀「ts」（像英文 cats 的結尾），不是 k。對比「草 cǎo — 考 kǎo」。",
+  title_en:"Pinyin c read as English k",tip_en:"Pinyin c is “ts” as in “cats”, never k. Compare 草 cǎo (tsao) and 考 kǎo."},
+ {id:"c2s",type:"ini",acc:["en"],test:(t,h)=>t.ini==="c"&&h.ini==="s",
+  title:"拼音 c 讀成 s",tip:"c 是先「t」後「s」並噴氣：ts。對比「次 cì — 四 sì」。",
+  title_en:"Pinyin c read as s",tip_en:"c starts with a t: “ts” with a puff of air. Compare 次 cì and 四 sì."},
+ {id:"q2k",type:"ini",acc:["en"],test:(t,h)=>t.ini==="q"&&h.ini==="k",
+  title:"拼音 q 讀成英文的 k",tip:"拼音 q 讀近似「ch（舌尖在下齒後）」並噴氣，不是英文 queen 的 k。",
+  title_en:"Pinyin q read as English k",tip_en:"Pinyin q is a “ch”-like sound with the tongue tip behind the lower teeth, plus a puff of air. It is not the q of “queen”."},
+ {id:"x2s",type:"ini",acc:["en"],test:(t,h)=>t.ini==="x"&&h.ini==="s",
+  title:"拼音 x 讀成 s",tip:"x 的舌面要抬高貼近硬顎、舌尖在下齒後，聲音比 s 更「軟」。對比「西 xī — 思 sī」。",
+  title_en:"Pinyin x read as s",tip_en:"For x the front of the tongue rises toward the hard palate with the tip behind the lower teeth, a softer sound than s. Compare 西 xī and 思 sī."},
+ {id:"z2zh",type:"ini",acc:["en"],test:(t,h)=>t.ini==="z"&&h.ini==="j",
+  title:"拼音 z 讀成英文的 j",tip:"z 讀「dz」，舌尖在上齒背，不是英文 zoo 或 jump。對比「字 zì」。",
+  title_en:"Pinyin z read like English j",tip_en:"z is “dz” with the tongue tip behind the upper teeth, not the z of “zoo” or the j of “jump”. Practise 字 zì."},
+ {id:"h2zero",type:"ini",acc:["en"],test:(t,h)=>t.ini==="h"&&h.ini==="",
+  title:"h 太弱，被聽成沒有聲母",tip:"中文 h 要用舌根和軟顎摩擦出明顯的「喝」聲，比英文 h 更強。對比「好 hǎo — 襖 ǎo」。",
+  title_en:"h too weak, heard as no consonant",tip_en:"Mandarin h is a clear friction at the back of the mouth, stronger than English h. Compare 好 hǎo and 襖 ǎo."},
+ {id:"u2u",type:"fin",acc:["en"],test:(t,h)=>t.fin.includes("ü")&&h.fin===t.fin.replace("ü","u"),
+  title:"ü 讀成 u",tip:"ü 不是「烏」：舌頭放在「衣」的位置，只把嘴唇圓起來。拼音 ju qu xu yu 的 u 其實都是 ü。對比「綠 lǜ — 路 lù」。",
+  title_en:"ü said as u (“oo”)",tip_en:"ü is not “oo”: keep the tongue in the “ee” position and only round the lips. The u in ju, qu, xu and yu is always ü. Compare 綠 lǜ and 路 lù."}
 ];
-const CATCH={hk:{retro2flat:1,n2l:1,l2n:1,n2ng:1,ng2n:1,u2i:1,r2y:1,hu2f:1},tw:{retro2flat:1,flat2retro:1,ng2n:1,f2h:1,r2l:1,n2l:1}};
+const CATCH={hk:{retro2flat:1,n2l:1,l2n:1,n2ng:1,ng2n:1,u2i:1,r2y:1,hu2f:1},tw:{retro2flat:1,flat2retro:1,ng2n:1,f2h:1,r2l:1,n2l:1},
+ en:{asp:1,palatal2retro:1,retro2palatal:1,c2k:1,c2s:1,q2k:1,x2s:1,z2zh:1,h2zero:1,u2u:1,r2l:1,ng2n:1,retro2flat:1}};
 
 /* ---------------- 對齊與診斷 ---------------- */
 function align(A,B){
@@ -502,7 +621,7 @@ const ANAT=`<path class="cav" d="M42,74 C52,58 60,52 80,49 C120,44 160,48 182,60
 let svgId=0;
 function artSVG(right,wrong,opts={}){
   svgId++;
-  let s=`<svg viewBox="0 0 230 214" role="img" aria-label="${esc(opts.aria||"口腔剖面發音部位圖")}">`+ANAT;
+  let s=`<svg viewBox="0 0 230 214" role="img" aria-label="${esc(opts.aria||L("口腔剖面發音部位圖","Mouth cross-section diagram"))}">`+ANAT;
   const sameVel=wrong&&wrong.vel===right.vel, sameLips=wrong&&wrong.lips===right.lips;
   if(wrong){
     s+=`<path class="tg bad" d="${tonguePath(wrong.t)}"/>`;
@@ -515,12 +634,13 @@ function artSVG(right,wrong,opts={}){
   if(opts.flow){
     if(right.flow==="nasal")s+=`<path class="flow" d="M188,140 C192,96 182,64 120,58 C82,55 52,62 22,68"/><polygon class="flowh" points="16,69 24,64 24,73"/>`;
     else s+=`<path class="flow" d="M188,140 C186,104 160,92 112,90 C80,90 52,98 22,100"/><polygon class="flowh" points="16,100 24,96 24,105"/>`;
-    if(right.flow==="lateral")s+=`<text class="an k" x="96" y="140">氣流從舌頭兩側流出</text>`;
-    if(right.flow==="nasal")s+=`<text class="an k" x="92" y="40">氣流經鼻腔</text>`;
+    if(right.flow==="lateral")s+=`<text class="an k" x="${LANG==="en"?84:96}" y="140">${L("氣流從舌頭兩側流出","air flows around the tongue sides")}</text>`;
+    if(right.flow==="nasal")s+=`<text class="an k" x="${LANG==="en"?86:92}" y="40">${L("氣流經鼻腔","air through the nose")}</text>`;
   }
   if(opts.labels){
-    const L=[["鼻腔",122,56],["齒齦",50,70,61,86],["硬顎",92,72],["軟顎",160,72,163,82],["舌尖",62,124],["舌面",98,124],["舌根",146,146],["咽",204,150],["上唇",4,86],["下唇",4,124]];
-    L.forEach(([t,x,y,lx,ly])=>{if(lx)s+=`<path class="lead" d="M${x+8},${y+2} L${lx},${ly}"/>`;s+=`<text class="an" x="${x}" y="${y}">${t}</text>`});
+    const LB=LANG==="en"?[["nasal cavity",108,56],["gum ridge",40,70,61,86],["hard palate",84,72],["soft palate",150,72,163,82],["tip",62,124],["blade",98,124],["back",146,146],["throat",201,150],["upper lip",0,86],["lower lip",0,124]]
+      :[["鼻腔",122,56],["齒齦",50,70,61,86],["硬顎",92,72],["軟顎",160,72,163,82],["舌尖",62,124],["舌面",98,124],["舌根",146,146],["咽",204,150],["上唇",4,86],["下唇",4,124]];
+    LB.forEach(([t,x,y,lx,ly])=>{if(lx)s+=`<path class="lead" d="M${x+8},${y+2} L${lx},${ly}"/>`;s+=`<text class="an" x="${x}" y="${y}">${t}</text>`});
   }
   if(wrong&&wrong.c&&(!right.c||wrong.c.join()!==right.c.join()))s+=`<circle class="dot bad" cx="${wrong.c[0]}" cy="${wrong.c[1]}" r="4"/>`;
   if(right.c)s+=`<circle class="halo" cx="${right.c[0]}" cy="${right.c[1]}" r="6"/><circle class="dot" cx="${right.c[0]}" cy="${right.c[1]}" r="4.5"/>`;
@@ -530,7 +650,7 @@ function artSVG(right,wrong,opts={}){
 const TT={1:[[0,5],[1,5]],2:[[0,3],[1,5]],3:[[0,2],[.45,1],[1,4]],4:[[0,5],[1,1]],0:[[0,3],[1,2.6]]};
 function toneSVG(right,wrong){
   const X=t=>22+t*86,Y=l=>90-(l-1)*19;
-  let s=`<svg viewBox="0 0 120 100" role="img" aria-label="五度標記聲調圖">`;
+  let s=`<svg viewBox="0 0 120 100" role="img" aria-label="${L("五度標記聲調圖","Five-level tone chart")}">`;
   for(let l=1;l<=5;l++)s+=`<line class="tc-grid" x1="20" x2="110" y1="${Y(l)}" y2="${Y(l)}"/><text class="tc-t" x="8" y="${Y(l)+2.5}">${l}</text>`;
   const path=tn=>{const pts=TT[tn].map(([t,l])=>[X(tn===0?.35+t*.3:t),Y(l)]);return cr(pts)};
   if(wrong!=null)s+=`<path class="tc-bad" d="${path(wrong)}"/>`;
@@ -544,12 +664,12 @@ let lastResult=null;
 
 function renderCats(){
   const cats=DRILLS[state.acc];
-  $("#drill-title").textContent=ACC_NAME[state.acc]+"常見難點";
-  $("#cats").innerHTML=cats.map((c,ci)=>`<div class="cat"><h3>${esc(c.name)}<small>${c.items.length}</small></h3><div class="items">${
+  $("#drill-title").textContent=L(accName(state.acc)+"常見難點","Common problems for "+accName(state.acc)+" speakers");
+  $("#cats").innerHTML=cats.map((c,ci)=>`<div class="cat"><h3>${esc(catName(c))}<small>${c.items.length}</small></h3><div class="items">${
     c.items.map((it,ii)=>`<button data-c="${ci}" data-i="${ii}" aria-current="${ci===state.cat&&ii===state.item}">${esc(it[0])}</button>`).join("")}</div></div>`).join("");
 }
 function setTarget(text,trap,catName){
-  state.target=text;state.trap=trap||"";state.catName=catName||"自訂句子";
+  state.target=text;state.trap=trap||"";state.catName=catName||L("自訂句子","Your own sentence");
   $("#cat-name").textContent=state.catName;
   const parts=[];const syl=syllables(text);let k=0;
   for(const ch of text){
@@ -557,94 +677,99 @@ function setTarget(text,trap,catName){
     else parts.push(`<div class="syl punct"><span class="py">&nbsp;</span><span class="ch">${esc(ch)}</span></div>`);
   }
   $("#target").innerHTML=parts.join("");
-  $("#trap").innerHTML=trap?`常見誤讀：<b>${esc(trap)}</b>（${esc(syllables(trap).map(pm).join(" "))}）`:"讀出上面的詞語，系統會比對每個音節。";
+  $("#trap").innerHTML=trap?`${L("常見誤讀：","Often heard as: ")}<b>${esc(trap)}</b>（${esc(syllables(trap).map(pm).join(" "))}）`:L("讀出上面的詞語，系統會比對每個音節。","Read the words above aloud. Each syllable will be checked.");
 }
 
 /* ---------------- 結果渲染 ---------------- */
-function renderResult(res,heard,isSample){
-  lastResult=res;
+let lastRender=null;
+function renderResult(res,heard,isSample,noStats){
+  lastResult=res;lastRender={res,heard,isSample};
   $("#sample-tag").hidden=!isSample;
-  $("#score").textContent=res.T.length?res.score+" 分":"—";
-  $("#heard").innerHTML=heard?`系統聽到：<b>${esc(heard)}</b>`:"沒有聽到清楚的中文，請靠近麥克風再試一次。";
+  $("#score").textContent=res.T.length?res.score+L(" 分"," / 100"):"—";
+  $("#heard").innerHTML=heard?`${L("系統聽到：","Heard: ")}<b>${esc(heard)}</b>`:L("沒有聽到清楚的中文，請靠近麥克風再試一次。","No clear Chinese was heard. Move closer to the microphone and try again.");
   $("#align").innerHTML=res.pairs.filter(p=>p.t).map(p=>{
-    const h=p.h?`${esc(p.h.ch)} ${esc(pm(p.h))}`:"沒聽到";
+    const h=p.h?`${esc(p.h.ch)} ${esc(pm(p.h))}`:L("沒聽到","missed");
     return `<div class="al ${p.state}"><div class="p">${esc(pm(p.t))}</div><div class="c">${esc(p.t.ch)}</div><div class="h">${p.state==="ok"?"✓":h}</div></div>`;
   }).join("");
   const dx=$("#dx");
   if(!res.T.length){dx.innerHTML="";return}
-  if(!res.errors.length){dx.innerHTML=`<div class="allgood">✓ 每個音節都被正確辨識，發音標準！可以換下一題或試試綜合句子。</div>`;return}
+  if(!res.errors.length){dx.innerHTML=`<div class="allgood">${L("✓ 每個音節都被正確辨識，發音標準！可以換下一題或試試綜合句子。","✓ Every syllable was recognized correctly. Well done! Try the next word or a full sentence.")}</div>`;return}
   dx.innerHTML=res.errors.slice(0,8).map(errorCard).join("");
-  if(!isSample)recordStats(res.errors);
+  if(!isSample&&!noStats)recordStats(res.errors);
 }
 function accTag(rule){
   if(!rule)return "";
-  if(CATCH[state.acc][rule.id])return `<span class="acc">${ACC_NAME[state.acc]}口音常見</span>`;
+  if(CATCH[state.acc][rule.id])return `<span class="acc">${L(accName(state.acc)+"口音常見","Typical for "+accName(state.acc)+" speakers")}</span>`;
   return "";
 }
 function errorCard(e,idx){
   const t=e.t,h=e.h;
   if(e.kind==="tone"){
-    return `<article class="dx"><header><span class="kind">聲調</span><h3>${esc(TONE_NAME[t.tone])}讀成了${esc(TONE_NAME[h.tone])}</h3>
+    return `<article class="dx"><header><span class="kind">${L("聲調","TONE")}</span><h3>${esc(L(toneName(t.tone)+"讀成了"+toneName(h.tone),toneName(t.tone)+" said as "+toneName(h.tone)))}</h3>${state.acc==="en"?`<span class="acc">${L("英語母語者最常見","Most common for English speakers")}</span>`:""}
       <span class="pair"><span class="w">${esc(h.ch)} ${esc(pm(h))}</span> → <span class="r">${esc(t.ch)} ${esc(pm(t))}</span></span></header>
       <div class="dx-body"><div class="figs">
-        <figure><p class="ft">比較圖（五度標記）</p>${toneSVG(t.tone,h.tone)}<figcaption><span><i class="sw bad"></i>你的 ${esc(TONE_CHAO[h.tone])}</span><span><i class="sw ok"></i>正確 ${esc(TONE_CHAO[t.tone])}</span></figcaption></figure>
-        <figure><p class="ft">正確聲調走勢</p>${toneSVG(t.tone,null)}<figcaption>${esc(TONE_NAME[t.tone])}：調值 ${esc(TONE_CHAO[t.tone])}</figcaption></figure>
+        <figure><p class="ft">${L("比較圖（五度標記）","Comparison (5-level pitch scale)")}</p>${toneSVG(t.tone,h.tone)}<figcaption><span><i class="sw bad"></i>${L("你的","Yours")} ${esc(toneChao(h.tone))}</span><span><i class="sw ok"></i>${L("正確","Target")} ${esc(toneChao(t.tone))}</span></figcaption></figure>
+        <figure><p class="ft">${L("正確聲調走勢","Target tone contour")}</p>${toneSVG(t.tone,null)}<figcaption>${esc(toneName(t.tone))}${L("：調值 ",": pitch ")}${esc(toneChao(t.tone))}</figcaption></figure>
       </div>
-      <p class="tip"><b>練習：</b>${esc(toneTip(t.tone))}</p>
+      ${state.acc==="en"?`<p class="how">${L("英文用語調表達情緒，中文的聲調卻會改變字義：mā 媽、má 麻、mǎ 馬、mà 罵是四個不同的字。","English uses pitch for emotion, but in Mandarin pitch changes the word itself: mā 媽 (mother), má 麻 (hemp), mǎ 馬 (horse), mà 罵 (scold).")}</p>`:""}
+      <p class="tip"><b>${L("練習：","Practice: ")}</b>${esc(toneTip(t.tone))}</p>
       ${actions(t,h,idx)}</div></article>`;
   }
   if(e.kind==="miss"){
     const R=ART[t.ini];
-    return `<article class="dx"><header><span class="kind">漏讀</span><h3>「${esc(t.ch)}」沒有被聽到</h3><span class="pair"><span class="r">${esc(pm(t))}</span></span></header>
-      <div class="dx-body"><div class="figs"><figure><p class="ft">正確發音位置圖（聲母 ${esc(iniLabel(t.ini))}）</p>${artSVG(R,null,{labels:true,flow:true,neutral:false})}<figcaption>${esc(R.place)}</figcaption></figure>
-      <figure><p class="ft">韻母 ${esc(t.fin)}</p>${artSVG(FIN[finKey(t.fin,t.ini)],null,{flow:true})}<figcaption>${esc(FIN[finKey(t.fin,t.ini)].manner)}</figcaption></figure></div>
-      <p class="how">可能讀得太輕、太快，或和前後音連在一起。把每個字分開、放慢讀一次。</p>${actions(t,null,idx)}</div></article>`;
+    return `<article class="dx"><header><span class="kind">${L("漏讀","MISSED")}</span><h3>${esc(L("「"+t.ch+"」沒有被聽到","“"+t.ch+"” was not heard"))}</h3><span class="pair"><span class="r">${esc(pm(t))}</span></span></header>
+      <div class="dx-body"><div class="figs"><figure><p class="ft">${L("正確發音位置圖（聲母 ","Target position (initial ")}${esc(iniLabel(t.ini))}）</p>${artSVG(R,null,{labels:true,flow:true,neutral:false})}<figcaption>${esc(tr(R,"place"))}</figcaption></figure>
+      <figure><p class="ft">${L("韻母 ","Final ")}${esc(t.fin)}</p>${artSVG(FIN[finKey(t.fin,t.ini)],null,{flow:true})}<figcaption>${esc(tr(FIN[finKey(t.fin,t.ini)],"manner"))}</figcaption></figure></div>
+      <p class="how">${L("可能讀得太輕、太快，或和前後音連在一起。把每個字分開、放慢讀一次。","It may have been too soft, too fast, or blended into the next syllable. Say each character separately and slowly.")}</p>${actions(t,null,idx)}</div></article>`;
   }
   const isIni=e.kind==="ini";
   const R=isIni?ART[t.ini]:FIN[finKey(t.fin,t.ini)], W=isIni?ART[h.ini]:FIN[finKey(h.fin,h.ini)];
   const tPart=isIni?iniLabel(t.ini):t.fin, hPart=isIni?iniLabel(h.ini):h.fin;
-  const title=e.rule?e.rule.title:(isIni?`聲母 ${tPart} 讀成了 ${hPart}`:`韻母 ${tPart} 讀成了 ${hPart}`);
+  const title=e.rule?tr(e.rule,"title"):(isIni?L(`聲母 ${tPart} 讀成了 ${hPart}`,`Initial ${tPart} said as ${hPart}`):L(`韻母 ${tPart} 讀成了 ${hPart}`,`Final ${tPart} said as ${hPart}`));
   const sameShape=R===W||(R.t===W.t&&R.lips===W.lips&&R.vel===W.vel);
-  const tip=e.rule?e.rule.tip:`把「${t.ch}」的${isIni?"聲母":"韻母"}單獨拉長練習，對照右邊的位置圖，確認${R.place}的位置正確。`;
-  return `<article class="dx"><header><span class="kind">${isIni?"聲母":"韻母"}</span><h3>${esc(title)}</h3>${accTag(e.rule)}
+  const tip=e.rule?tr(e.rule,"tip"):L(`把「${t.ch}」的${isIni?"聲母":"韻母"}單獨拉長練習，對照右邊的位置圖，確認${R.place}的位置正確。`,`Practise the ${isIni?"initial":"final"} of “${t.ch}” on its own, slowly, and check the position diagram: ${tr(R,"place")}.`);
+  return `<article class="dx"><header><span class="kind">${isIni?L("聲母","INITIAL"):L("韻母","FINAL")}</span><h3>${esc(title)}</h3>${accTag(e.rule)}
     <span class="pair"><span class="w">${esc(h.ch)} ${esc(pm(h))}</span> → <span class="r">${esc(t.ch)} ${esc(pm(t))}</span></span></header>
     <div class="dx-body">
       <div class="figs">
-        <figure><p class="ft">錯誤音 vs 正確音 比較圖</p>${artSVG(R,sameShape?null:W,{aria:`比較圖：${hPart} 與 ${tPart}`})}
-          <figcaption><span><i class="sw bad"></i>你發的 ${esc(hPart)}：${esc(W.place)}</span><span><i class="sw ok"></i>正確 ${esc(tPart)}：${esc(R.place)}</span></figcaption></figure>
-        <figure><p class="ft">正確發音位置圖：${esc(tPart)}</p>${artSVG(R,null,{labels:true,flow:true,aria:`${tPart} 的正確發音位置`})}
-          <figcaption><span>● 綠點＝${esc(R.place)}</span></figcaption></figure>
+        <figure><p class="ft">${L("錯誤音 vs 正確音 比較圖","What you said vs target")}</p>${artSVG(R,sameShape?null:W,{aria:L(`比較圖：${hPart} 與 ${tPart}`,`Comparison: ${hPart} vs ${tPart}`)})}
+          <figcaption><span><i class="sw bad"></i>${L("你發的","You said")} ${esc(hPart)}: ${esc(tr(W,"place"))}</span><span><i class="sw ok"></i>${L("正確","Target")} ${esc(tPart)}: ${esc(tr(R,"place"))}</span></figcaption></figure>
+        <figure><p class="ft">${L("正確發音位置圖：","Correct position: ")}${esc(tPart)}</p>${artSVG(R,null,{labels:true,flow:true,aria:L(`${tPart} 的正確發音位置`,`Correct position for ${tPart}`)})}
+          <figcaption><span>${L("● 綠點＝","● Green dot = ")}${esc(tr(R,"place"))}</span></figcaption></figure>
       </div>
       <div class="tblwrap"><table class="cmp">
-        <thead><tr><th></th><th>你發的音</th><th>正確的音</th></tr></thead>
+        <thead><tr><th></th><th>${L("你發的音","You said")}</th><th>${L("正確的音","Target")}</th></tr></thead>
         <tbody>
-          <tr><th>字／拼音</th><td class="w m">${esc(h.ch)} ${esc(pm(h))}</td><td class="r m">${esc(t.ch)} ${esc(pm(t))}</td></tr>
-          <tr><th>${isIni?"聲母":"韻母"}</th><td class="w m">${esc(hPart)}</td><td class="r m">${esc(tPart)}</td></tr>
-          <tr><th>發音部位</th><td>${esc(W.place)}</td><td>${esc(R.place)}</td></tr>
-          <tr><th>發音方法</th><td>${esc(W.manner)}</td><td>${esc(R.manner)}</td></tr>
+          <tr><th>${L("字／拼音","Character / pinyin")}</th><td class="w m">${esc(h.ch)} ${esc(pm(h))}</td><td class="r m">${esc(t.ch)} ${esc(pm(t))}</td></tr>
+          <tr><th>${isIni?L("聲母","Initial"):L("韻母","Final")}</th><td class="w m">${esc(hPart)}</td><td class="r m">${esc(tPart)}</td></tr>
+          <tr><th>${L("發音部位","Place")}</th><td>${esc(tr(W,"place"))}</td><td>${esc(tr(R,"place"))}</td></tr>
+          <tr><th>${L("發音方法","Manner")}</th><td>${esc(tr(W,"manner"))}</td><td>${esc(tr(R,"manner"))}</td></tr>
         </tbody></table></div>
-      <p class="how"><b>正確發法：</b>${esc(R.how)}</p>
-      <p class="tip"><b>練習：</b>${esc(tip)}</p>
+      <p class="how"><b>${L("正確發法：","How to say it: ")}</b>${esc(tr(R,"how"))}</p>
+      <p class="tip"><b>${L("練習：","Practice: ")}</b>${esc(tip)}</p>
       ${actions(t,h,idx)}
     </div></article>`;
 }
-function toneTip(t){return({1:"第一聲高而平，像唱歌的高音「啦——」，從頭到尾不要掉下來。",2:"第二聲從中間往上揚，像疑問的「嗯？」。",3:"第三聲先降到最低再微微上揚；在另一個第三聲前要變成第二聲（如「你好」讀 ní hǎo）。",4:"第四聲從最高快速降到最低，像肯定的「是！」。",0:"輕聲要讀得短而輕，不要給它完整的聲調。"})[t]||""}
+function toneTip(t){return(LANG==="en"?{1:"1st tone stays high and flat, like singing a high “laaa”. Do not let it drop at the end.",2:"2nd tone rises from mid to high, like a surprised “Huh?”.",3:"3rd tone dips low then rises a little. Before another 3rd tone it becomes a 2nd tone (你好 is said ní hǎo).",4:"4th tone drops sharply from high to low, like a firm “No!”.",0:"The neutral tone is short and light. Do not give it a full tone."}
+  :{1:"第一聲高而平，像唱歌的高音「啦——」，從頭到尾不要掉下來。",2:"第二聲從中間往上揚，像疑問的「嗯？」。",3:"第三聲先降到最低再微微上揚；在另一個第三聲前要變成第二聲（如「你好」讀 ní hǎo）。",4:"第四聲從最高快速降到最低，像肯定的「是！」。",0:"輕聲要讀得短而輕，不要給它完整的聲調。"})[t]||""}
 function actions(t,h,idx){
-  return `<div class="dx-actions"><button class="btn" data-say="${esc(t.ch)}">▶ 聽正確：${esc(t.ch)}</button>${h?`<button class="btn" data-say="${esc(h.ch)}">▶ 聽你讀成的：${esc(h.ch)}</button>`:""}</div>`;
+  return `<div class="dx-actions"><button class="btn" data-say="${esc(t.ch)}">${L("▶ 聽正確：","▶ Hear target: ")}${esc(t.ch)}</button>${h?`<button class="btn" data-say="${esc(h.ch)}">${L("▶ 聽你讀成的：","▶ Hear what you said: ")}${esc(h.ch)}</button>`:""}</div>`;
 }
 function recordStats(errors){
-  const st=store.get("zyj-stats-"+state.acc,{});
-  errors.forEach(e=>{const k=e.rule?e.rule.title:(e.kind==="tone"?"聲調錯誤":e.kind==="miss"?"漏讀":(e.kind==="ini"?"其他聲母錯誤":"其他韻母錯誤"));st[k]=(st[k]||0)+1});
-  store.set("zyj-stats-"+state.acc,st);renderWeak();
+  const st=store.get("zyj-stats2-"+state.acc,{});
+  errors.forEach(e=>{const k=e.rule?e.rule.id:("_"+e.kind);st[k]=(st[k]||0)+1});
+  store.set("zyj-stats2-"+state.acc,st);renderWeak();
 }
 function renderWeak(){
-  const st=store.get("zyj-stats-"+state.acc,{});const e=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  $("#weak").innerHTML=e.length?e.map(([k,v])=>`<span>${esc(k)} ×${v}</span>`).join(""):`<span style="background:none;color:var(--muted);padding:0">練習後會統計在這裡</span>`;
+  const st=store.get("zyj-stats2-"+state.acc,{});const e=Object.entries(st).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const KN={_tone:L("聲調錯誤","Tone errors"),_miss:L("漏讀","Missed syllables"),_ini:L("其他聲母錯誤","Other initials"),_fin:L("其他韻母錯誤","Other finals")};
+  const name=k=>{const r=RULES.find(r=>r.id===k);return r?tr(r,"title"):(KN[k]||k)};
+  $("#weak").innerHTML=e.length?e.map(([k,v])=>`<span>${esc(name(k))} ×${v}</span>`).join(""):`<span style="background:none;color:var(--muted);padding:0">${L("練習後會統計在這裡","Your stats will appear here after practice")}</span>`;
 }
 
 /* ---------------- 發音播放 ---------------- */
 let tts=null,dict=null;
-function langCode(){return state.acc==="hk"?"zh-CN":"zh-TW"}
+function langCode(){return state.acc==="tw"?"zh-TW":"zh-CN"}
 function say(text){
   if(tts){tts.speak(text,{language:langCode(),rate:.85}).catch(e=>{if(e&&e.code==="not_granted")tts=null;});return}
   if("speechSynthesis" in window){
@@ -663,14 +788,14 @@ const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(na
 let recOnly=false;
 function alertMsg(html){const a=$("#alert");if(!html){a.hidden=true;a.innerHTML="";return}a.innerHTML=html;a.hidden=false}
 async function startRecording(solo){
-  if(IN_VIEWER){$("#recstate").textContent="錄音：線上版的麥克風由聽寫功能使用，無法另存聲音（可用「用手機錄音機」或獨立版）";return}
-  if(!solo&&IS_MOBILE&&NativeSR){$("#recstate").textContent="錄音：手機無法同時錄音和辨識，請另按「只錄音」";return}
+  if(IN_VIEWER){$("#recstate").textContent=L("錄音：線上版的麥克風由聽寫功能使用，無法另存聲音（可用「用手機錄音機」或獨立版）","Recording: in this preview the microphone is used by dictation only (use the phone recorder or the full website)");return}
+  if(!solo&&IS_MOBILE&&NativeSR){$("#recstate").textContent=L("錄音：手機無法同時錄音和辨識，請另按「只錄音」","Recording: phones cannot record and recognize at once. Use “Record only”.");return}
   // AudioContext 必須在按鍵當下（await 之前）建立，iPhone 才允許
   const AC=window.AudioContext||window.webkitAudioContext;let ctx=null;
   if(AC){try{ctx=new AC();if(ctx.resume)ctx.resume().catch(()=>{})}catch(e){ctx=null}}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||(!ctx&&!window.MediaRecorder)){
     if(ctx)try{ctx.close()}catch(e){}
-    $("#recstate").textContent="錄音：此瀏覽器不支援";alertMsg("<b>這個瀏覽器不支援網頁錄音。</b>請更新系統，或改用 Safari／Chrome。");return}
+    $("#recstate").textContent=L("錄音：此瀏覽器不支援","Recording: not supported in this browser");alertMsg(L("<b>這個瀏覽器不支援網頁錄音。</b>請更新系統，或改用 Safari／Chrome。","<b>This browser cannot record audio.</b> Update your system or use Safari / Chrome."));return}
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
     if(ctx){
@@ -686,19 +811,22 @@ async function startRecording(solo){
       mediaRec.onstop=()=>{const blob=new Blob(chunks,{type:mediaRec.mimeType||"audio/webm"});stream.getTracks().forEach(t=>t.stop());useAudio(blob)};
       mediaRec.start();
     }
-    $("#recstate").textContent="錄音：錄製中";
+    $("#recstate").textContent=L("錄音：錄製中","Recording…");
     if(!listening&&!recOnly)stopRecording();
   }catch(e){if(ctx)try{ctx.close()}catch(x){}
-    $("#recstate").textContent="錄音：無法使用麥克風（"+(e&&e.name||"錯誤")+"）";
-    if(solo){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）";$("#live").textContent="";
+    $("#recstate").textContent=L("錄音：無法使用麥克風（","Recording: microphone unavailable (")+(e&&e.name||"error")+L("）",")");
+    if(solo){recOnly=false;$("#rec-only").textContent=recOnlyLabel();$("#live").textContent="";
       const ua=navigator.userAgent;
       const app=/CriOS/.test(ua)?"Chrome":/FxiOS/.test(ua)?"Firefox":/EdgiOS/.test(ua)?"Edge":/Line\//.test(ua)?"LINE":null;
-      alertMsg(!IS_IOS?"<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。":
-        app?"<b>無法錄音："+app+" 沒有麥克風權限。</b><br>1. 打開 iPhone「設定」，往下找到「"+app+"」（或「設定 → App → "+app+"」），把「麥克風」打開。<br>2. 回到這裡，把這個分頁關掉再重新打開網址。<br>3. 按錄音鍵時，如果跳出「要允許 artjsl.github.io 使用麥克風嗎？」請選「允許」。":
-        "<b>無法錄音：</b>請到 iPhone「設定 → App → Safari → 麥克風」選擇「允許」或「詢問」，然後關掉這個分頁再重新開啟。")}
-    if(!dict&&!NativeSR)alertMsg("<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。");}
+      alertMsg(!IS_IOS?MIC_DESKTOP():
+        app?L("<b>無法錄音："+app+" 沒有麥克風權限。</b><br>1. 打開 iPhone「設定」，往下找到「"+app+"」（或「設定 → App → "+app+"」），把「麥克風」打開。<br>2. 回到這裡，把這個分頁關掉再重新打開網址。<br>3. 按錄音鍵時，如果跳出「要允許 artjsl.github.io 使用麥克風嗎？」請選「允許」。",
+              "<b>Cannot record: "+app+" has no microphone permission.</b><br>1. Open the iPhone Settings app, find “"+app+"” (or Settings → Apps → "+app+") and turn on Microphone.<br>2. Come back, close this tab and open the address again.<br>3. When asked “Allow artjsl.github.io to use your microphone?”, tap Allow."):
+        L("<b>無法錄音：</b>請到 iPhone「設定 → App → Safari → 麥克風」選擇「允許」或「詢問」，然後關掉這個分頁再重新開啟。","<b>Cannot record:</b> go to iPhone Settings → Apps → Safari → Microphone, choose Allow or Ask, then close this tab and open it again."))}
+    if(!dict&&!NativeSR)alertMsg(MIC_DESKTOP());}
 }
 let pcm=null;
+const MIC_DESKTOP=()=>L("<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。","<b>Cannot record:</b> the browser blocked the microphone. Click the lock icon at the left of the address bar, allow Microphone, then reload.");
+const recOnlyLabel=()=>L("● 只錄音（分析聲調）","● Record only (tone analysis)");
 function isRecording(){return !!pcm||!!(mediaRec&&mediaRec.state==="recording")}
 function stopRecording(){
   if(pcm){const p=pcm;pcm=null;
@@ -723,9 +851,9 @@ function encodeWav(bufs,rate){
 }
 function useAudio(blob){
   if(whisperPending){whisperPending=false;transcribe(blob)}
-  if(recOnly){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）"}
+  if(recOnly){recOnly=false;$("#rec-only").textContent=recOnlyLabel()}
   if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(blob);audio.src=audioURL;
-  $("#play-mine").disabled=false;$("#recstate").textContent="錄音：已儲存 "+(blob.size/1024|0)+" KB";
+  $("#play-mine").disabled=false;$("#recstate").textContent=L("錄音：已儲存 ","Recording saved: ")+(blob.size/1024|0)+" KB";
   analyzePitch(blob);
 }
 const pcmCache=new WeakMap();
@@ -760,7 +888,7 @@ async function analyzePitch(blob){
     });
     for(let i=2;i<frames.length-2;i++){const w=[frames[i-2].f0,frames[i-1].f0,frames[i].f0,frames[i+1].f0,frames[i+2].f0];if(frames[i].f0)frames[i].m=w.filter(Boolean).sort((a,b)=>a-b)[Math.floor(w.filter(Boolean).length/2)]}
     drawPitch(frames.map((f,i)=>({t:i*hop/SR,f:f.m||0})),buf.duration);
-  }catch(e){drawPitch(null,0,"無法解析這段錄音的音高。")}
+  }catch(e){drawPitch(null,0,L("無法解析這段錄音的音高。","Could not analyze the pitch of this recording."))}
 }
 let lastPitch=null;
 function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
@@ -770,8 +898,8 @@ function drawPitch(pts,dur,msg){
   cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);g.clearRect(0,0,w,h);
   g.font="12px "+css("--f-body");g.fillStyle=css("--muted");
   const P=lastPitch;
-  if(!P||!P.pts){g.fillText(P&&P.msg?P.msg:"錄音後會在這裡畫出你的音高曲線，並和每個字的標準聲調走勢比較。",14,h/2);return}
-  const v=P.pts.filter(p=>p.f);if(v.length<5){g.fillText("沒有偵測到足夠的有聲片段，請大聲一點再錄一次。",14,h/2);return}
+  if(!P||!P.pts){g.fillText(P&&P.msg?P.msg:L("錄音後會在這裡畫出你的音高曲線，並和每個字的標準聲調走勢比較。","After you record, your pitch curve appears here next to the target tone of each syllable."),14,h/2);return}
+  const v=P.pts.filter(p=>p.f);if(v.length<5){g.fillText(L("沒有偵測到足夠的有聲片段，請大聲一點再錄一次。","Not enough voiced sound was found. Speak a little louder and try again."),14,h/2);return}
   const fs=v.map(p=>p.f).sort((a,b)=>a-b),lo=fs[Math.floor(fs.length*.05)]*.92,hi=fs[Math.floor(fs.length*.95)]*1.08;
   const t0=v[0].t,t1=v[v.length-1].t,padL=40,padR=12,top=14,bot=h-26;
   const X=t=>padL+(t-t0)/(t1-t0||1)*(w-padL-padR),Y=f=>bot-(Math.log(f)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(bot-top);
@@ -801,14 +929,14 @@ let worker=null,workerAlive=false,mainAsr=null,whisperReady=false,whisperPending
 function modelId(){return $("#model-select").value}
 function onW(d){
   if(d.type==="alive"){workerAlive=true;queue.length=0}
-  else if(d.type==="stage"){$("#recstate").textContent=d.stage==="lib"?"載入辨識程式…":"準備下載模型…"}
-  else if(d.type==="progress"){const pct=Math.min(99,Math.round(d.loaded/d.total*100));$("#recstate").textContent="模型下載中 "+pct+"%（"+(d.loaded/1048576).toFixed(0)+"／"+(d.total/1048576).toFixed(0)+" MB，只需下載一次）"}
-  else if(d.type==="ready"){whisperReady=true;$("#recstate").textContent="模型已就緒，可以開始錄音";$("#preload").hidden=true}
-  else if(d.type==="busy"){whisperReady=true;$("#live").textContent="辨識中…（手機上約需數秒）";$("#preload").hidden=true}
+  else if(d.type==="stage"){$("#recstate").textContent=d.stage==="lib"?L("載入辨識程式…","Loading recognizer…"):L("準備下載模型…","Preparing model download…")}
+  else if(d.type==="progress"){const pct=Math.min(99,Math.round(d.loaded/d.total*100));$("#recstate").textContent=L("模型下載中 ","Downloading model ")+pct+"% ("+(d.loaded/1048576).toFixed(0)+"/"+(d.total/1048576).toFixed(0)+L(" MB，只需下載一次）"," MB, one-time download)")}
+  else if(d.type==="ready"){whisperReady=true;$("#recstate").textContent=L("模型已就緒，可以開始錄音","Model ready. You can start recording.");$("#preload").hidden=true}
+  else if(d.type==="busy"){whisperReady=true;$("#live").textContent=L("辨識中…（手機上約需數秒）","Recognizing… (a few seconds on a phone)");$("#preload").hidden=true}
   else if(d.type==="result"){const w=wWait[d.id];delete wWait[d.id];w&&w.res(d.text)}
   else if(d.type==="error"){const w=wWait[d.id];
     if(w){delete wWait[d.id];w.rej(new Error(d.message))}
-    else{alertMsg("<b>模型載入失敗：</b>"+esc(d.message)+"<br><small>"+esc(navigator.userAgent)+"</small>");$("#recstate").textContent="模型未載入"}}
+    else{alertMsg(L("<b>模型載入失敗：</b>","<b>Model failed to load:</b> ")+esc(d.message)+"<br><small>"+esc(navigator.userAgent)+"</small>");$("#recstate").textContent=L("模型未載入","Model not loaded")}}
 }
 /* 主執行緒備援：瀏覽器不支援 module worker 時使用 */
 const mainBridge={postMessage(d){(async()=>{
@@ -823,7 +951,7 @@ function getWorker(){
   try{
     const w=new Worker(new URL("whisper-worker.js",location.href).href,{type:"module"});
     w.onmessage=e=>onW(e.data);
-    w.onerror=e=>{if(!workerAlive){e.preventDefault&&e.preventDefault();worker=mainBridge;replay()}else alertMsg("<b>辨識程式錯誤：</b>"+esc(e.message||"Worker 錯誤"))};
+    w.onerror=e=>{if(!workerAlive){e.preventDefault&&e.preventDefault();worker=mainBridge;replay()}else alertMsg(L("<b>辨識程式錯誤：</b>","<b>Recognizer error:</b> ")+esc(e.message||"Worker error"))};
     worker=w;setTimeout(()=>{if(!workerAlive&&worker===w){try{w.terminate()}catch(x){}worker=mainBridge;replay()}},8000);
   }catch(e){worker=mainBridge}
   return worker;
@@ -831,15 +959,15 @@ function getWorker(){
 const queue=[];
 function send(msg){const w=getWorker();if(w!==mainBridge&&!workerAlive)queue.push(msg);w.postMessage(msg)}
 function replay(){const q=queue.splice(0);q.forEach(m=>mainBridge.postMessage(m))}
-function preloadWhisper(){loadReq=true;send({type:"load",model:modelId()});if(!whisperReady)$("#recstate").textContent="準備下載模型…"}
+function preloadWhisper(){loadReq=true;send({type:"load",model:modelId()});if(!whisperReady)$("#recstate").textContent=L("準備下載模型…","Preparing model download…")}
 async function transcribe(blob){
   try{
-    $("#live").textContent=whisperReady?"辨識中…":"第一次使用要先下載模型，請稍候…";
+    $("#live").textContent=whisperReady?L("辨識中…","Recognizing…"):L("第一次使用要先下載模型，請稍候…","First use: downloading the model, please wait…");
     const {x}=await decode16k(blob);
     if(x.length<1600){buffer="";hadError=false;finalize();return}
     const id=++wid;const text=await new Promise((res,rej)=>{wWait[id]={res,rej};send({type:"run",id,model:modelId(),audio:x})});
     buffer=String(text).replace(/\s+/g,"");hadError=false;finalize();
-  }catch(e){hadError=true;finalized=false;finalize();alertMsg("<b>辨識失敗：</b>"+esc(e.message||String(e))+"。可以再錄一次，或用手動輸入。")}
+  }catch(e){hadError=true;finalized=false;finalize();alertMsg(L("<b>辨識失敗：</b>","<b>Recognition failed:</b> ")+esc(e.message||String(e))+L("。可以再錄一次，或用手動輸入。",". Record again or type the text manually."))}
 }
 const WHISPER_OK=!IN_VIEWER&&typeof WebAssembly==="object"&&typeof Worker==="function";
 let engine=null;
@@ -855,7 +983,7 @@ function syncEngineUI(){
   const show=WHISPER_OK;$("#engsel").hidden=!show;
   const bOpt=$("#engine-select").querySelector('option[value="browser"]');
   bOpt.disabled=!NativeSR||IOS_OTHER_BROWSER;
-  if(bOpt.disabled)bOpt.textContent="瀏覽器語音辨識（此瀏覽器不支援）";
+  if(bOpt.disabled){bOpt.removeAttribute("data-en");bOpt.textContent=L("瀏覽器語音辨識（此瀏覽器不支援）","Browser speech recognition (not supported here)")}
   $("#engine-select").value=engine;
   const w=engine==="whisper";$("#model-select").hidden=!w;$("#preload").hidden=!w||whisperReady;
   $("#engine").hidden=show;
@@ -865,34 +993,47 @@ function syncEngineUI(){
 /* ---------------- 語音辨識 ---------------- */
 const NativeSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let listening=false,buffer="",rec=null,stopTimer=null,dictNoLang=false,finalized=false;
-function engineName(){return dict?"Claude 聽寫":engine==="whisper"?"手機內建模型（Whisper）":IN_VIEWER?"此視窗不提供麥克風":NativeSR?"瀏覽器語音辨識（"+langCode()+"）":"無（請手動輸入）"}
+function engineName(){return dict?L("Claude 聽寫","Claude dictation"):engine==="whisper"?L("手機內建模型（Whisper）","On-device model (Whisper)"):IN_VIEWER?L("此視窗不提供麥克風","No microphone in this window"):NativeSR?L("瀏覽器語音辨識（","Browser speech recognition (")+langCode()+")":L("無（請手動輸入）","None (type manually)")}
 let hadError=false,userStopped=false,restarts=0,srBase="";
 const IOS_OTHER_BROWSER=IS_IOS&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Line\/|FBAN|FBAV|Instagram|MicroMessenger|WhatsApp/i.test(navigator.userAgent);
-const IOS_BROWSER_HELP="<b>請改用 Safari 開啟：</b>你現在用的是 iPhone 上的 Chrome 或 App 內建瀏覽器，Apple 只允許 Safari 使用語音辨識。請複製網址 <span style=\"user-select:all\">https://artjsl.github.io/zhengyin/</span> 貼到 Safari 開啟。或把「辨識引擎」切換成「手機內建模型」，就能在這個瀏覽器使用。";
-const VIEWER_HELP="這個視窗沒有提供麥克風給頁面使用。Claude 手機 app、桌面 app 的側邊預覽、Safari、Firefox 都會這樣。<br>請改用<b>電腦上的 Chrome 或 Edge</b>，在新分頁開啟 <span style=\"user-select:all\">https://claude.ai/artifact/QPDykHWYy9YQupuNSYeNFF</span>。在手機上可以點「用手機錄音機錄一段」分析音高，再用下方的手動輸入做診斷。";
-const DICT_ERR={not_granted:"<b>聽寫沒有被允許：</b>請在這個頁面的 Permissions（權限）選單中開啟「聽寫」，並確認瀏覽器允許 claude.ai 使用麥克風。",
+const IOS_BROWSER_HELP=()=>L("<b>請改用 Safari 開啟：</b>你現在用的是 iPhone 上的 Chrome 或 App 內建瀏覽器，Apple 只允許 Safari 使用語音辨識。請複製網址 <span style=\"user-select:all\">https://artjsl.github.io/zhengyin/</span> 貼到 Safari 開啟。或把「辨識引擎」切換成「手機內建模型」，就能在這個瀏覽器使用。",
+ "<b>Open this page in Safari:</b> you are using Chrome or an in-app browser on iPhone, and Apple only allows speech recognition in Safari. Copy <span style=\"user-select:all\">https://artjsl.github.io/zhengyin/</span> into Safari, or switch the recognizer to “On-device model”.");
+const VIEWER_HELP=()=>L("這個視窗沒有提供麥克風給頁面使用。Claude 手機 app、桌面 app 的側邊預覽、Safari、Firefox 都會這樣。<br>請改用完整網站 <span style=\"user-select:all\">https://artjsl.github.io/zhengyin/</span>，或在電腦的 Chrome／Edge 新分頁開啟本頁。",
+ "This window does not give the page a microphone (Claude mobile app, desktop side preview, Safari and Firefox behave this way).<br>Use the full website <span style=\"user-select:all\">https://artjsl.github.io/zhengyin/</span>, or open this page in a new Chrome / Edge tab on a computer.");
+const DE=()=>LANG==="en"?{not_granted:"<b>Dictation not allowed:</b> turn on Dictation in this page’s Permissions menu and allow claude.ai to use the microphone.",
+ dismissed:"<b>You closed the permission prompt.</b> Press record again and choose Allow.",
+ rate_limited:"<b>Dictation is busy</b> (another Claude dictation may be using the microphone). Try again in a few seconds.",
+ upstream_error:"<b>Microphone or speech service error:</b> make sure the microphone is connected and not used by another app (e.g. a video call).",
+ no_gesture:"<b>Click the record button directly</b> and try again.",
+ unavailable:"<b>Dictation is not available for this account or language.</b> Use the full website or type manually."}
+ :{not_granted:"<b>聽寫沒有被允許：</b>請在這個頁面的 Permissions（權限）選單中開啟「聽寫」，並確認瀏覽器允許 claude.ai 使用麥克風。",
  dismissed:"<b>你關閉了權限詢問。</b>再按一次錄音鍵，然後選擇允許。",
  rate_limited:"<b>聽寫暫時忙碌</b>（可能 Claude 的其他聽寫正在使用麥克風），請等幾秒再試。",
  upstream_error:"<b>麥克風或語音服務出錯：</b>請確認麥克風已接上、沒有被其他程式（如視訊會議）佔用，然後再試。",
  no_gesture:"<b>請直接點一下錄音鍵</b>再試一次。",
- unavailable:"<b>這個帳號或語言目前無法使用聽寫。</b>"+"請改用獨立版（Chrome 開啟 index.html）或手動輸入。"};
-const SR_ERR={"not-allowed":IS_IOS?"<b>麥克風或語音辨識被封鎖：</b>請到 iPhone「設定 → Safari → 麥克風」允許使用，並確認「設定 → 一般 → 鍵盤 → 啟用聽寫」已開啟，然後重新整理。請用 Safari 開啟，不要在 LINE、微信等 App 內建的瀏覽器裡開。":"<b>麥克風被封鎖：</b>請點網址列左邊的鎖頭圖示，把「麥克風」設為允許，然後重新整理。",
+ unavailable:"<b>這個帳號或語言目前無法使用聽寫。</b>請改用完整網站或手動輸入。"};
+const SE=()=>LANG==="en"?{"not-allowed":IS_IOS?"<b>Microphone or speech recognition blocked:</b> allow the microphone in iPhone Settings → Safari → Microphone and turn on Settings → General → Keyboard → Enable Dictation, then reload. Use Safari, not an in-app browser.":"<b>Microphone blocked:</b> click the lock icon in the address bar, allow Microphone, then reload.",
+ "service-not-allowed":IS_IOS?"<b>Speech recognition is off:</b> turn on Settings → General → Keyboard → Enable Dictation and use Safari.":"<b>This browser does not allow speech recognition.</b> Use Chrome or Edge.",
+ "audio-capture":"<b>No microphone found, or it is used by another app.</b>",
+ "network":"<b>Speech recognition needs the internet:</b> Chrome sends audio to an online service. Check your connection.",
+ "language-not-supported":"<b>This browser does not support Chinese recognition.</b> Use Chrome."}
+ :{"not-allowed":IS_IOS?"<b>麥克風或語音辨識被封鎖：</b>請到 iPhone「設定 → Safari → 麥克風」允許使用，並確認「設定 → 一般 → 鍵盤 → 啟用聽寫」已開啟，然後重新整理。請用 Safari 開啟，不要在 LINE、微信等 App 內建的瀏覽器裡開。":"<b>麥克風被封鎖：</b>請點網址列左邊的鎖頭圖示，把「麥克風」設為允許，然後重新整理。",
  "service-not-allowed":IS_IOS?"<b>語音辨識沒有開啟：</b>請到「設定 → 一般 → 鍵盤」開啟「啟用聽寫」，並用 Safari 開啟這個網頁。":"<b>這個瀏覽器不允許語音辨識服務。</b>請改用 Chrome 或 Edge。",
  "audio-capture":"<b>找不到麥克風，或麥克風被其他程式佔用。</b>",
  "network":"<b>語音辨識需要網路：</b>Chrome 會把聲音送到線上服務辨識，請確認已連上網路。",
  "language-not-supported":"<b>這個瀏覽器不支援中文辨識。</b>請改用 Chrome。"};
-function showEngine(){$("#engine").textContent="辨識引擎："+engineName()}
+function showEngine(){$("#engine").textContent=L("辨識引擎：","Recognizer: ")+engineName()}
 function setListening(on){
   listening=on;$("#rec").classList.toggle("on",on);
-  $("#rec").setAttribute("aria-label",on?"停止並診斷":"開始錄音並辨識");
-  $("#rec-hint").textContent=on?"聆聽中…讀完按一下停止":"按下開始，讀完再按一次";
+  $("#rec").setAttribute("aria-label",on?L("停止並診斷","Stop and diagnose"):L("開始錄音並辨識","Start recording"));
+  $("#rec-hint").textContent=on?L("聆聽中…讀完按一下停止","Listening… tap again when done"):L("按下開始，讀完再按一次","Tap to start, tap again when done");
 }
 function startListening(){
   buffer="";finalized=false;hadError=false;$("#live").textContent="";alertMsg("");
   if(!dict&&engine==="whisper"){
     if(!whisperReady)preloadWhisper();
-    whisperPending=true;setListening(true);$("#live").textContent="錄音中…讀完按一下停止";
-    startRecording(true).then(()=>{if(!isRecording()){whisperPending=false;setListening(false);if(/錄音中/.test($("#live").textContent))$("#live").textContent=""}});
+    whisperPending=true;setListening(true);$("#live").textContent=L("錄音中…讀完按一下停止","Recording… tap again when done");
+    startRecording(true).then(()=>{if(!isRecording()){whisperPending=false;setListening(false);if(/錄音中|Recording…/.test($("#live").textContent))$("#live").textContent=""}});
     clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},30000);
     return;
   }
@@ -902,12 +1043,12 @@ function startListening(){
       const c=(e&&e.code)||"upstream_error";
       if(c==="stopped")return;
       hadError=true;setListening(false);
-      if(c==="unavailable"&&!dictNoLang){dictNoLang=true;alertMsg("<b>聽寫不支援指定的中文設定。</b>已改用你瀏覽器的預設語言，請再按一次錄音鍵。");return}
-      alertMsg(DICT_ERR[c]||DICT_ERR.upstream_error);
+      if(c==="unavailable"&&!dictNoLang){dictNoLang=true;alertMsg(L("<b>聽寫不支援指定的中文設定。</b>已改用你瀏覽器的預設語言，請再按一次錄音鍵。","<b>Dictation does not support the Chinese setting here.</b> Switched to your browser’s default language. Press record again."));return}
+      alertMsg(DE()[c]||DE().upstream_error);
     });
-  }else if(IN_VIEWER){alertMsg(VIEWER_HELP);return}
+  }else if(IN_VIEWER){alertMsg(VIEWER_HELP());return}
   else if(NativeSR){
-    if(IOS_OTHER_BROWSER){alertMsg(IOS_BROWSER_HELP);return}
+    if(IOS_OTHER_BROWSER){alertMsg(IOS_BROWSER_HELP());return}
     userStopped=false;restarts=0;srBase="";
     const begin=()=>{
       rec=new NativeSR();rec.lang=langCode();rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=true;
@@ -915,7 +1056,7 @@ function startListening(){
       rec.onresult=ev=>{let fin="",inter="";for(const r of ev.results){if(r.isFinal)fin+=r[0].transcript;else inter+=r[0].transcript}
         sessionFin=fin;buffer=srBase+fin;$("#live").textContent=buffer+inter};
       rec.onerror=ev=>{if(ev.error==="no-speech"||ev.error==="aborted")return;hadError=true;
-        alertMsg(IS_IOS&&ev.error!=="network"?(IOS_OTHER_BROWSER?IOS_BROWSER_HELP:SR_ERR[ev.error]||SR_ERR["not-allowed"]):(SR_ERR[ev.error]||("<b>辨識錯誤：</b>"+esc(ev.error))))};
+        alertMsg(IS_IOS&&ev.error!=="network"?(IOS_OTHER_BROWSER?IOS_BROWSER_HELP():SE()[ev.error]||SE()["not-allowed"]):(SE()[ev.error]||(L("<b>辨識錯誤：</b>","<b>Recognition error:</b> ")+esc(ev.error))))};
       rec.onend=()=>{
         srBase+=sessionFin;buffer=srBase;
         if(listening&&!userStopped&&!hadError&&restarts<20){restarts++;try{begin();return}catch(e){}}
@@ -923,14 +1064,14 @@ function startListening(){
       };
       rec.start();
     };
-    try{begin()}catch(e){alertMsg("<b>辨識無法啟動。</b>請重新整理頁面再試。");return}
-  }else{alertMsg("<b>這個瀏覽器沒有語音辨識功能。</b>請使用電腦或 Android 上的 Chrome／Edge，或用下方的手動輸入。");return}
+    try{begin()}catch(e){alertMsg(L("<b>辨識無法啟動。</b>請重新整理頁面再試。","<b>Recognition could not start.</b> Reload the page and try again."));return}
+  }else{alertMsg(L("<b>這個瀏覽器沒有語音辨識功能。</b>請使用電腦或 Android 上的 Chrome／Edge，或用下方的手動輸入。","<b>This browser has no speech recognition.</b> Use Chrome / Edge on a computer or Android, or type manually below."));return}
   setListening(true);startRecording();
   clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},30000);
 }
 function stopListening(){
   clearTimeout(stopTimer);userStopped=true;
-  if(!dict&&engine==="whisper"){setListening(false);$("#live").textContent="處理中…";stopRecording();return}
+  if(!dict&&engine==="whisper"){setListening(false);$("#live").textContent=L("處理中…","Processing…");stopRecording();return}
   if(dict){dict.stop().then(()=>finalize()).catch(()=>finalize())}
   else if(rec){try{rec.stop()}catch(e){finalize()}}
   stopRecording();
@@ -939,7 +1080,7 @@ function finalize(){
   if(finalized)return;finalized=true;setListening(false);
   const heard=buffer.trim();
   if(hadError&&!heard){$("#live").textContent="";stopRecording();return}
-  $("#live").textContent=heard?"辨識完成":"沒有聽到聲音，請靠近麥克風再試一次。";
+  $("#live").textContent=heard?L("辨識完成","Done"):L("沒有聽到聲音，請靠近麥克風再試一次。","No speech was heard. Move closer to the microphone and try again.");
   if(!heard)return;
   const res=diagnose(state.target,heard,state.acc);renderResult(res,heard,false);
   if(lastPitch)drawPitch();
@@ -951,32 +1092,46 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-say]");if(b){say(b.dataset.say);return}
   const it=e.target.closest(".items button");
   if(it){state.cat=+it.dataset.c;state.item=+it.dataset.i;const c=DRILLS[state.acc][state.cat];const v=c.items[state.item];
-    setTarget(v[0],v[1],c.name);renderCats();}
+    setTarget(v[0],v[1],catName(c));renderCats();}
 });
-document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+document.querySelectorAll(".seg.acc button").forEach(b=>b.addEventListener("click",()=>{
   state.acc=b.dataset.acc;store.set("zyj-acc",state.acc);
-  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-  state.cat=0;state.item=0;const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],c.name);renderCats();renderWeak();showEngine();
+  document.querySelectorAll(".seg.acc button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  state.cat=0;state.item=0;const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],catName(c));renderCats();renderWeak();showEngine();
+  const res=diagnose(c.items[0][0],c.items[0][1]||c.items[0][0],state.acc);renderResult(res,c.items[0][1]||c.items[0][0],true);
 }));
-$("#custom-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#custom-input").value.trim();if(!v)return;state.cat=-1;setTarget(v,"","自訂句子");renderCats()});
+document.querySelectorAll(".seg.lang button").forEach(b=>b.addEventListener("click",()=>{
+  LANG=b.dataset.lang;store.set("zyj-lang",LANG);refreshLang();
+}));
+function refreshLang(){
+  applyStaticLang();renderCats();renderWeak();showEngine();syncEngineUI();
+  if(state.cat>=0){const c=DRILLS[state.acc][state.cat];if(c)state.catName=catName(c)}
+  else state.catName=L("自訂句子","Your own sentence");
+  setTarget(state.target,state.trap,state.catName);
+  if(!listening)setListening(false);
+  if(!recOnly)$("#rec-only").textContent=recOnlyLabel();
+  if(lastRender)renderResult(lastRender.res,lastRender.heard,lastRender.isSample,true);
+  drawPitch();
+}
+$("#custom-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#custom-input").value.trim();if(!v)return;state.cat=-1;setTarget(v,"",L("自訂句子","Your own sentence"));renderCats()});
 $("#manual-form").addEventListener("submit",e=>{e.preventDefault();const v=$("#manual-input").value.trim();const res=diagnose(state.target,v,state.acc);renderResult(res,v,false)});
 $("#play-std").addEventListener("click",()=>say(state.target.replace(/[，。！？、]/g," ")));
 $("#rec-only").addEventListener("click",()=>{
   if(listening)return;
-  if(recOnly){recOnly=false;stopRecording();$("#rec-only").textContent="● 只錄音（分析聲調）";return}
-  recOnly=true;alertMsg("");$("#rec-only").textContent="■ 停止錄音";startRecording(true);
+  if(recOnly){recOnly=false;stopRecording();$("#rec-only").textContent=recOnlyLabel();return}
+  recOnly=true;alertMsg("");$("#rec-only").textContent=L("■ 停止錄音","■ Stop recording");startRecording(true);
 });
 $("#play-mine").addEventListener("click",()=>{audio.currentTime=0;audio.play().catch(()=>{})});
 $("#upload").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  alertMsg("");$("#live").textContent="讀取錄音檔：「"+f.name+"」…";
+  alertMsg("");$("#live").textContent=L("讀取錄音檔：「"+f.name+"」…","Reading “"+f.name+"”…");
   try{await decode16k(f)}catch(err){
     const ext=(f.name.split(".").pop()||"").toLowerCase();
-    alertMsg("<b>無法讀取「"+esc(f.name)+"」。</b>瀏覽器不支援這種音訊格式"+(ext?"（."+esc(ext)+"）":"")+"。"+
-      (ext==="qta"?"iPhone「語音備忘錄」的 .qta 檔在電腦瀏覽器打不開：請在 iPhone 上把該備忘錄「分享 → 儲存到檔案」或改用 .m4a 格式（設定 → App → 語音備忘錄 → 音訊品質選「壓縮」），再上傳。":
-       "請改用 mp3、m4a、wav 或 webm 格式；也可以直接按大紅鍵在這個頁面錄音。"));
+    alertMsg(L("<b>無法讀取「"+esc(f.name)+"」。</b>瀏覽器不支援這種音訊格式"+(ext?"（."+esc(ext)+"）":"")+"。","<b>Cannot read “"+esc(f.name)+"”.</b> This browser does not support the audio format"+(ext?" (."+esc(ext)+")":"")+". ")+
+      (ext==="qta"?L("iPhone「語音備忘錄」的 .qta 檔在電腦瀏覽器打不開：請在 iPhone 上把該備忘錄「分享 → 儲存到檔案」或改用 .m4a 格式（設定 → App → 語音備忘錄 → 音訊品質選「壓縮」），再上傳。","iPhone Voice Memos .qta files cannot be opened in a browser. Switch Voice Memos to .m4a (Settings → Apps → Voice Memos → Audio Quality → Compressed) and upload again."):
+       L("請改用 mp3、m4a、wav 或 webm 格式；也可以直接按大紅鍵在這個頁面錄音。","Use mp3, m4a, wav or webm, or simply record here with the red button.")));
     $("#live").textContent="";return}
   if(WHISPER_OK&&!dict){buffer="";finalized=false;hadError=false;whisperPending=true;if(!whisperReady)preloadWhisper()}
-  else $("#live").textContent="已載入錄音檔（此環境只能分析聲調，無法辨識檔案內容）";
+  else $("#live").textContent=L("已載入錄音檔（此環境只能分析聲調，無法辨識檔案內容）","File loaded (only tone analysis is possible here)");
   useAudio(f)});
 $("#engine-select").addEventListener("change",e=>{engine=e.target.value;store.set("zyj-engine2",engine);syncEngineUI();showEngine()});
 $("#model-select").addEventListener("change",()=>{whisperReady=false;if(worker&&worker!==mainBridge){worker.terminate();worker=null;workerAlive=false}syncEngineUI()});
@@ -987,10 +1142,13 @@ $("#capture").addEventListener("change",e=>{const f=e.target.files[0];if(f){useA
 function boot(){
   $("#rec-only").hidden=IN_VIEWER;$("#capture-btn").hidden=!IN_VIEWER;
   engine=pickEngine();syncEngineUI();
-  if(IOS_OTHER_BROWSER&&engine!=="whisper")alertMsg(IOS_BROWSER_HELP);
-  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.acc===state.acc)));
-  const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],c.name);renderCats();renderWeak();showEngine();
-  const res=diagnose(c.items[0][0],c.items[0][1]||c.items[0][0],state.acc);renderResult(res,c.items[0][1],true);
+  if(IOS_OTHER_BROWSER&&engine!=="whisper")alertMsg(IOS_BROWSER_HELP());
+  if(!DRILLS[state.acc])state.acc="hk";
+  applyStaticLang();
+  document.querySelectorAll(".seg.acc button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.acc===state.acc)));
+  if(!recOnly)$("#rec-only").textContent=recOnlyLabel();setListening(false);$("#recstate").textContent=L("錄音：待命","Recording: ready");
+  const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],catName(c));renderCats();renderWeak();showEngine();
+  const res=diagnose(c.items[0][0],c.items[0][1]||c.items[0][0],state.acc);renderResult(res,c.items[0][1]||c.items[0][0],true);
   drawPitch(null,0);
 }
 if(window.pinyinPro)boot();else window.addEventListener("load",boot);
@@ -1002,13 +1160,13 @@ if(window.pinyinPro)boot();else window.addEventListener("load",boot);
       if(dict){dict.onPartial(({text})=>{if(listening)$("#live").textContent=buffer+text});
         dict.onFinal(({text})=>{buffer=(buffer?buffer+text:text.trimStart());$("#live").textContent=buffer});
         dict.onState(({state:s,reason})=>{
-          if(s==="starting")$("#recstate").textContent="聽寫：啟動中（第一次會詢問權限）";
-          if(s==="listening")$("#recstate").textContent="聽寫：聆聽中";
-          if(s==="idle"){$("#recstate").textContent="聽寫：待命";
+          if(s==="starting")$("#recstate").textContent=L("聽寫：啟動中（第一次會詢問權限）","Dictation: starting (asks permission the first time)");
+          if(s==="listening")$("#recstate").textContent=L("聽寫：聆聽中","Dictation: listening");
+          if(s==="idle"){$("#recstate").textContent=L("聽寫：待命","Dictation: idle");
             if(!listening)return;
             if(!reason||["stopped","viewer_stopped","hidden","time_limit"].includes(reason))finalize();
-            else{hadError=true;setListening(false);alertMsg(DICT_ERR[reason]||DICT_ERR.upstream_error)}}});}
-      else if(IN_VIEWER)alertMsg(VIEWER_HELP);
+            else{hadError=true;setListening(false);alertMsg(DE()[reason]||DE().upstream_error)}}});}
+      else if(IN_VIEWER)alertMsg(VIEWER_HELP());
       showEngine();
     }
   }catch(e){}
