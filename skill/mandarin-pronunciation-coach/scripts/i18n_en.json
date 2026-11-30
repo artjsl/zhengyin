@@ -1,0 +1,299 @@
+{
+ "ART_EN": {
+  "b": [
+   "Both lips",
+   "Unaspirated stop",
+   "Close both lips, then release gently with no puff of air. It sounds like the p in “spy”, not the b in “bay”."
+  ],
+  "p": [
+   "Both lips",
+   "Aspirated stop",
+   "Close both lips and release with a strong puff of air, like the p in “pie”. Hold a tissue in front of your mouth: it should move."
+  ],
+  "m": [
+   "Both lips",
+   "Nasal",
+   "Close your lips and let the air flow out through your nose, like English m."
+  ],
+  "f": [
+   "Upper teeth + lower lip",
+   "Fricative",
+   "Touch your upper teeth lightly to your lower lip and push air through, like English f. Do not round your lips."
+  ],
+  "d": [
+   "Tongue tip + gum ridge",
+   "Unaspirated stop",
+   "Tongue tip on the ridge behind your upper teeth, release with no puff of air, like the t in “stop”."
+  ],
+  "t": [
+   "Tongue tip + gum ridge",
+   "Aspirated stop",
+   "Tongue tip on the gum ridge, release with a strong puff of air, like the t in “top”."
+  ],
+  "n": [
+   "Tongue tip + gum ridge",
+   "Nasal",
+   "Tongue tip on the gum ridge, soft palate lowered so the air goes out through the nose."
+  ],
+  "l": [
+   "Tongue tip + gum ridge",
+   "Lateral",
+   "Tongue tip on the gum ridge, air flows around the sides of the tongue. Keep it light, not the dark l of “full”."
+  ],
+  "g": [
+   "Back of tongue + soft palate",
+   "Unaspirated stop",
+   "Raise the back of the tongue against the soft palate and release with no puff, like the k in “sky”."
+  ],
+  "k": [
+   "Back of tongue + soft palate",
+   "Aspirated stop",
+   "Back of the tongue against the soft palate, release with a strong puff of air, like the k in “kite”."
+  ],
+  "h": [
+   "Back of tongue + soft palate",
+   "Fricative",
+   "Raise the back of the tongue close to the soft palate and push air through the gap. It is rougher than English h, close to the ch in Scottish “loch”."
+  ],
+  "j": [
+   "Front of tongue + hard palate",
+   "Unaspirated affricate",
+   "Tongue tip down behind the lower teeth, front of the tongue pressed to the hard palate, lips spread. No puff of air. Not like English j."
+  ],
+  "q": [
+   "Front of tongue + hard palate",
+   "Aspirated affricate",
+   "Same tongue position as j (tip down, front of tongue up) with a strong puff of air. Not like English q or ch."
+  ],
+  "x": [
+   "Front of tongue + hard palate",
+   "Fricative",
+   "Tongue tip down behind the lower teeth, front of the tongue close to the hard palate, lips spread. Between English s and sh. Not like x in “box”."
+  ],
+  "zh": [
+   "Tongue tip curled up + front of hard palate",
+   "Unaspirated affricate",
+   "Curl the tongue tip up and back to touch just behind the gum ridge, release with no puff of air. Like j in “judge” with the tongue curled further back."
+  ],
+  "ch": [
+   "Tongue tip curled up + front of hard palate",
+   "Aspirated affricate",
+   "Curl the tongue tip up behind the gum ridge and release with a strong puff of air, like ch in “church” with the tongue further back."
+  ],
+  "sh": [
+   "Tongue tip curled up + front of hard palate",
+   "Fricative",
+   "Curl the tongue tip up toward the roof of the mouth without touching, and push air through. Like sh in “shirt” with the tongue further back and lips not rounded."
+  ],
+  "r": [
+   "Tongue tip curled up + front of hard palate",
+   "Voiced fricative",
+   "Same tongue position as sh, but with your voice on. Do not round your lips like English r."
+  ],
+  "z": [
+   "Tongue tip + back of upper teeth",
+   "Unaspirated affricate",
+   "Tongue flat, tip behind the upper teeth: a short “dz” sound, like ds in “beds”. No puff of air."
+  ],
+  "c": [
+   "Tongue tip + back of upper teeth",
+   "Aspirated affricate",
+   "Pinyin c is NOT k or s: it is “ts” as in “cats”, with a strong puff of air."
+  ],
+  "s": [
+   "Tongue tip + back of upper teeth",
+   "Fricative",
+   "Tongue flat behind the upper teeth, like English s."
+  ],
+  "": [
+   "(no initial)",
+   "Starts with the vowel",
+   "No initial consonant: start directly with the vowel."
+  ]
+ },
+ "FIN_EN": {
+  "N": [
+   "Ending: tongue tip + gum ridge",
+   "Front nasal -n",
+   "After the vowel, close with the tongue tip on the gum ridge and let air out through the nose. Finish with the tongue at the front."
+  ],
+  "NG": [
+   "Ending: back of tongue + soft palate",
+   "Back nasal -ng",
+   "After the vowel, raise the back of the tongue to the soft palate (like ng in “sing”), keep the tip down, and keep the mouth slightly open."
+  ],
+  "I": [
+   "Front of tongue raised",
+   "High front vowel i (spread lips)",
+   "Like “ee” in “see”, lips spread. Keep it pure, without a glide."
+  ],
+  "Ü": [
+   "Front of tongue raised + rounded lips",
+   "High front rounded vowel ü",
+   "Say “ee”, keep the tongue still, then round and push your lips forward as if whistling. It is not “oo”."
+  ],
+  "U": [
+   "Back of tongue raised + rounded lips",
+   "High back vowel u",
+   "Like “oo” in “food”, with lips well rounded."
+  ],
+  "O": [
+   "Back of tongue mid-high + rounded lips",
+   "Back vowel o",
+   "Tongue pulled back, lips slightly rounded, roughly “aw” moving toward “o”."
+  ],
+  "E": [
+   "Back of tongue mid-high, lips spread",
+   "Back unrounded vowel e",
+   "Like the “u” in “duh” said further back. Not the e of “bed”."
+  ],
+  "A": [
+   "Tongue lowest",
+   "Low vowel a",
+   "Open wide, like “a” in “father”."
+  ],
+  "ER": [
+   "Tongue tip curled",
+   "Retroflex vowel er",
+   "Say “uh” and curl the tongue tip up, like American “er”."
+  ],
+  "ID": [
+   "Tongue tip + back of upper teeth",
+   "Buzzing -i after z c s",
+   "After z, c, s the letter i is NOT “ee”: hold the z/c/s tongue position and buzz, like the end of “beds” held long."
+  ],
+  "IR": [
+   "Tongue tip curled up",
+   "Retroflex -i after zh ch sh r",
+   "After zh, ch, sh, r the letter i is NOT “ee”: keep the tongue curled and voice it, close to the r of “shirr”."
+  ]
+ },
+ "RULES": {
+  "retro2flat": {
+   "title_en": "Retroflex zh/ch/sh said as flat z/c/s",
+   "tip_en": "Put the tongue tip behind the upper teeth for s, then slide it back and up past the gum ridge: that is sh. Alternate 四 sì and 是 shì, 三 sān and 山 shān.",
+   "title": "翹舌音發成平舌音",
+   "tip": "先把舌尖放在上齒背發 s，再把舌尖慢慢往後上方滑，越過齒齦停在硬顎前部，就會變成 sh。交替練「四 sì — 是 shì」「三 sān — 山 shān」。"
+  },
+  "flat2retro": {
+   "title_en": "Flat z/c/s over-curled into zh/ch/sh",
+   "tip_en": "For z, c, s the tongue stays flat behind the upper teeth. Practise 自 zì, 此 cǐ, 私 sī with the tip touching your teeth.",
+   "title": "平舌音誤發成翹舌音（矯枉過正）",
+   "tip": "z、c、s 的舌尖是平伸的，貼在上齒背後面，不需要捲。練「自 zì、此 cǐ、私 sī」時讓舌尖一直留在牙齒後面。"
+  },
+  "n2l": {
+   "title_en": "Nasal n said as l",
+   "tip_en": "Pinch your nose and try n: if the sound is blocked, the air is correctly going through your nose. Practise 牛奶 niúnǎi and 女 nǚ.",
+   "title": "鼻音 n 發成邊音 l",
+   "tip": "捏住鼻子試發 n：如果發不出來或聲音悶住，代表氣流確實走鼻腔，這就對了。練「牛奶 niúnǎi」「女 nǚ」。"
+  },
+  "l2n": {
+   "title_en": "l said as nasal n",
+   "tip_en": "For l the soft palate is raised, so it should sound the same with your nose pinched. Practise 藍 lán and 旅 lǚ.",
+   "title": "邊音 l 發成鼻音 n",
+   "tip": "發 l 時軟顎要抬起擋住鼻腔，捏住鼻子也應該能順利發出。練「藍 lán」「旅 lǚ」。"
+  },
+  "ng2n": {
+   "title_en": "Back nasal -ng said as front -n",
+   "tip_en": "Do not touch the gum ridge with the tongue tip; raise the back of the tongue instead, like the end of “sing”. Compare 金 jīn and 京 jīng.",
+   "title": "後鼻音 -ng 發成前鼻音 -n",
+   "tip": "收音時舌尖不要碰上齒齦，改讓舌根往上抬碰軟顎，嘴巴保持微開。對比「金 jīn — 京 jīng」「陳 chén — 成 chéng」。"
+  },
+  "n2ng": {
+   "title_en": "Front nasal -n said as back -ng",
+   "tip_en": "Close with the tongue tip pressed to the gum ridge, mouth almost shut. Compare 飯 fàn and 放 fàng.",
+   "title": "前鼻音 -n 發成後鼻音 -ng",
+   "tip": "收音時用舌尖頂住上齒齦，結束時舌尖停在前面、嘴巴幾乎閉上。對比「飯 fàn — 放 fàng」。"
+  },
+  "u2i": {
+   "title_en": "ü said as i (lips not rounded)",
+   "tip_en": "Hold a long “ee”, keep the tongue still, then round your lips forward: that is ü. Practise 義 yì → 譽 yù.",
+   "title": "撮口音 ü 發成 i（嘴唇沒有圓起來）",
+   "tip": "先發長長的 i，舌頭保持不動，再把嘴唇慢慢撮圓向前，就變成 ü。練「義 yì → 譽 yù」。"
+  },
+  "r2y": {
+   "title_en": "Retroflex r said as y",
+   "tip_en": "Say sh, keep the tongue curled, then turn your voice on: that is r. Practise sh → r → 熱 rè.",
+   "title": "捲舌音 r 發成 y（零聲母）",
+   "tip": "先發 sh，保持舌尖翹起的位置，再讓聲帶振動，就是 r。練「sh — r — 熱 rè」。"
+  },
+  "r2l": {
+   "title_en": "Retroflex r said as l",
+   "tip_en": "l taps the gum ridge; for r curl the tip further back without touching and keep the sound going. Compare 路口 lù and 入口 rù.",
+   "title": "捲舌音 r 發成 l",
+   "tip": "l 是舌尖碰齒齦後彈開；r 的舌尖翹得更後面，而且不碰上顎，留一條縫持續發聲。練「路口 lù — 入口 rù」。"
+  },
+  "hu2f": {
+   "title_en": "h(u) said as f",
+   "tip_en": "h comes from the back of the tongue; the teeth never touch the lip. Then round the lips for u. Compare 花 huā and 發 fā.",
+   "title": "h(u) 發成 f",
+   "tip": "h 是喉嚨後面（舌根）發出的摩擦，上齒完全不碰下唇；接著嘴唇收圓發 u。練「花 huā — 發 fā」時用手指輕按下唇，確認牙齒沒碰到。"
+  },
+  "f2h": {
+   "title_en": "f said as h(u)",
+   "tip_en": "Rest your upper teeth on your lower lip for f and keep the lips unrounded. Check in a mirror while saying 飛 fēi.",
+   "title": "f 發成 h(u)",
+   "tip": "f 要用上齒輕咬下唇內側，嘴唇不要收圓。對著鏡子練「飛 fēi」，確認看得到上齒碰著下唇。"
+  },
+  "asp": {
+   "title_en": "Aspiration mix-up (b/p, d/t, g/k)",
+   "tip_en": "Mandarin contrasts puff vs no puff, not voiced vs voiceless. Hold a tissue in front of your mouth: it stays still for b d g and moves for p t k. Compare 爸 bà and 怕 pà.",
+   "title": "送氣／不送氣混淆",
+   "tip": "中文分的是「有沒有噴氣」，不是清濁。拿一張紙放在嘴前：b d g 紙不動，p t k 紙會動。對比「爸 bà — 怕 pà」。"
+  },
+  "palatal2retro": {
+   "title_en": "j q x said like zh ch sh",
+   "tip_en": "For j q x the tongue tip stays DOWN behind your lower teeth and the front of the tongue rises, with a smile-shaped mouth. Do not use your English j/ch/sh. Compare 西 xī and 詩 shī.",
+   "title": "j q x 發成 zh ch sh",
+   "tip": "j q x 的舌尖要放在下齒背後面，用舌面貼近硬顎，嘴角展開像微笑。不要用英文 j、ch、sh 的舌位。對比「西 xī — 詩 shī」。"
+  },
+  "retro2palatal": {
+   "title_en": "zh ch sh said like j q x",
+   "tip_en": "For zh ch sh the tongue tip curls UP and back; it does not rest behind the lower teeth. Compare 知 zhī and 雞 jī.",
+   "title": "zh ch sh 發成 j q x",
+   "tip": "zh ch sh 的舌尖要翹起來往後頂，不是放在下齒後面。對比「知 zhī — 雞 jī」。"
+  },
+  "c2k": {
+   "title_en": "Pinyin c read as English k",
+   "tip_en": "Pinyin c is “ts” as in “cats”, never k. Compare 草 cǎo (tsao) and 考 kǎo.",
+   "title": "拼音 c 讀成英文的 k",
+   "tip": "拼音 c 讀「ts」（像英文 cats 的結尾），不是 k。對比「草 cǎo — 考 kǎo」。"
+  },
+  "c2s": {
+   "title_en": "Pinyin c read as s",
+   "tip_en": "c starts with a t: “ts” with a puff of air. Compare 次 cì and 四 sì.",
+   "title": "拼音 c 讀成 s",
+   "tip": "c 是先「t」後「s」並噴氣：ts。對比「次 cì — 四 sì」。"
+  },
+  "q2k": {
+   "title_en": "Pinyin q read as English k",
+   "tip_en": "Pinyin q is a “ch”-like sound with the tongue tip behind the lower teeth, plus a puff of air. It is not the q of “queen”.",
+   "title": "拼音 q 讀成英文的 k",
+   "tip": "拼音 q 讀近似「ch（舌尖在下齒後）」並噴氣，不是英文 queen 的 k。"
+  },
+  "x2s": {
+   "title_en": "Pinyin x read as s",
+   "tip_en": "For x the front of the tongue rises toward the hard palate with the tip behind the lower teeth, a softer sound than s. Compare 西 xī and 思 sī.",
+   "title": "拼音 x 讀成 s",
+   "tip": "x 的舌面要抬高貼近硬顎、舌尖在下齒後，聲音比 s 更「軟」。對比「西 xī — 思 sī」。"
+  },
+  "z2zh": {
+   "title_en": "Pinyin z read like English j",
+   "tip_en": "z is “dz” with the tongue tip behind the upper teeth, not the z of “zoo” or the j of “jump”. Practise 字 zì.",
+   "title": "拼音 z 讀成英文的 j",
+   "tip": "z 讀「dz」，舌尖在上齒背，不是英文 zoo 或 jump。對比「字 zì」。"
+  },
+  "h2zero": {
+   "title_en": "h too weak, heard as no consonant",
+   "tip_en": "Mandarin h is a clear friction at the back of the mouth, stronger than English h. Compare 好 hǎo and 襖 ǎo.",
+   "title": "h 太弱，被聽成沒有聲母",
+   "tip": "中文 h 要用舌根和軟顎摩擦出明顯的「喝」聲，比英文 h 更強。對比「好 hǎo — 襖 ǎo」。"
+  },
+  "u2u": {
+   "title_en": "ü said as u (“oo”)",
+   "tip_en": "ü is not “oo”: keep the tongue in the “ee” position and only round the lips. The u in ju, qu, xu and yu is always ü. Compare 綠 lǜ and 路 lù.",
+   "title": "ü 讀成 u",
+   "tip": "ü 不是「烏」：舌頭放在「衣」的位置，只把嘴唇圓起來。拼音 ju qu xu yu 的 u 其實都是 ü。對比「綠 lǜ — 路 lù」。"
+  }
+ }
+}

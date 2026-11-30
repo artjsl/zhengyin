@@ -56,3 +56,37 @@
 ## 綜合句子
 - 港式：我是香港人，喜歡吃牛肉麵。／日本的熱水很容易買到。
 - 台式：這裡的人都很熱情。／飛機上的風景很漂亮。／請到入口排隊。
+
+## 英語母語者 English speakers
+
+### 四聲 The four tones
+- 媽 mā（mother）、麻 má（hemp）、馬 mǎ（horse）、罵 mà（scold）
+- 買 mǎi — 賣 mài；湯 tāng — 糖 táng
+- 你好 nǐ hǎo（讀 ní hǎo：三聲變調 3rd-tone sandhi）；謝謝 xièxie（輕聲 neutral tone）
+
+### 送氣 Aspiration
+- 爸 bà — 怕 pà；肚 dù — 兔 tù；哥 gē — 科 kē；大 dà — 他 tā
+- 跑步 pǎobù、弟弟 dìdi
+
+### j q x
+- 雞 jī — 知 zhī；七 qī — 吃 chī；西 xī — 詩 shī；去 qù — 處 chù
+- 謝謝 xièxie、學生 xuésheng
+
+### zh ch sh r
+- 知 zhī、吃 chī、是 shì — 戲 xì、熱 rè、中國 Zhōngguó、老師 lǎoshī
+
+### 拼音陷阱 Pinyin traps (c z q x)
+- 草 cǎo — 考 kǎo；參 cān — 刊 kān；次 cì — 四 sì
+- 在 zài、字 zì、錯 cuò
+
+### 撮口音 ü
+- 綠 lǜ — 路 lù；女 nǚ — 怒 nù；雨 yǔ — 五 wǔ；魚 yú；去 qù
+
+### h
+- 好 hǎo — 襖 ǎo；喝 hē；很好 hěn hǎo；漢語 Hànyǔ；火車 huǒchē
+
+### 句子 Sentences
+- 你好，我叫大衛。 Hello, my name is David.
+- 我是美國人，我在學中文。 I'm American and I'm learning Chinese.
+- 謝謝你的幫忙。 Thank you for your help.
+- 請問洗手間在哪裡？ Excuse me, where is the restroom?

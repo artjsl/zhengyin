@@ -11,6 +11,9 @@
   # 3. 只給拼音
   python diagnose.py --target-py "shi4 si4" --heard-py "si4 si4"
 
+口音 --accent：hk＝港式（粵語）、tw＝台式、en＝英語母語者（美、英、南非、澳等）
+語言 --lang：zh＝中文報告（預設）、en＝英文報告與英文圖示標籤
+
 輸出：
   --out report.html   自含 SVG 圖示的 HTML 診斷報告（預設 report.html）
   --svg-dir DIR       另外把每張圖存成獨立 .svg 檔（可選）
@@ -18,6 +21,12 @@
   --chart KEY         只畫單張部位圖，KEY 例如 ini:sh、fin:ng、tone:3；可加 --vs ini:s 畫比較圖
 """
 import argparse, html, json, os, re, sys, unicodedata
+
+# ---------------------------------------------------------------- 語言 Language
+LANG = "zh"
+L = lambda zh, en: en if LANG == "en" else zh
+tr = lambda o, k: (o.get(k + "_en") if LANG == "en" and o.get(k + "_en") is not None else o.get(k))
+_EN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n_en.json"), encoding="utf-8"))
 
 # ---------------------------------------------------------------- 拼音工具
 INI = ["zh", "ch", "sh", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "j", "q", "x", "r", "z", "c", "s", "y", "w"]
@@ -138,8 +147,11 @@ def mark(py, tone):
 
 
 pm = lambda s: mark(s["py"], s["tone"])
-TONE_NAME = ["輕聲", "第一聲（陰平）", "第二聲（陽平）", "第三聲（上聲）", "第四聲（去聲）"]
+TONE_NAME_ZH = ["輕聲", "第一聲（陰平）", "第二聲（陽平）", "第三聲（上聲）", "第四聲（去聲）"]
+TONE_NAME_EN = ["neutral tone", "1st tone (high level)", "2nd tone (rising)", "3rd tone (dipping)", "4th tone (falling)"]
+tone_name = lambda t: (TONE_NAME_EN if LANG == "en" else TONE_NAME_ZH)[t]
 TONE_CHAO = ["輕", "55", "35", "214", "51"]
+tone_chao = lambda t: L("輕", "short") if t == 0 else TONE_CHAO[t]
 
 # ---------------------------------------------------------------- 發音部位資料
 TONGUE = {
@@ -204,6 +216,12 @@ FIN = {
 }
 
 
+for _k, (_a, _b, _c) in _EN["ART_EN"].items():
+    ART[_k].update(place_en=_a, manner_en=_b, how_en=_c)
+for _k, (_a, _b, _c) in _EN["FIN_EN"].items():
+    FIN[_k].update(place_en=_a, manner_en=_b, how_en=_c)
+
+
 def fin_key(fin, ini):
     if fin.endswith("ng"): return "NG"
     if fin.endswith("n"): return "N"
@@ -218,7 +236,7 @@ def fin_key(fin, ini):
     return "E"
 
 
-ini_label = lambda i: i or "零聲母"
+ini_label = lambda i: i or L("零聲母", "no initial")
 
 # ---------------------------------------------------------------- 錯誤規則
 SUBST = {"zh": "z", "ch": "c", "sh": "s"}
@@ -245,10 +263,33 @@ RULES = [
      "title": "h(u) 發成 f", "tip": "h 是舌根和軟顎之間的摩擦，上齒完全不碰下唇；接著嘴唇收圓發 u。練「花 huā — 發 fā」時用手指輕按下唇，確認牙齒沒碰到。"},
     {"id": "f2h", "type": "ini", "acc": ["tw"], "skipFin": True, "test": lambda t, h: t["ini"] == "f" and h["ini"] == "h",
      "title": "f 發成 h(u)", "tip": "f 要用上齒輕咬下唇內側，嘴唇不要收圓。對著鏡子練「飛 fēi」，確認看得到上齒碰著下唇。"},
+    # ---- 英語母語者 English speakers ----
+    {"id": "asp", "type": "ini", "acc": ["en"],
+     "test": lambda t, h: {"b": "p", "p": "b", "d": "t", "t": "d", "g": "k", "k": "g", "z": "c", "c": "z", "zh": "ch", "ch": "zh", "j": "q", "q": "j"}.get(t["ini"]) == h["ini"]},
+    {"id": "palatal2retro", "type": "ini", "acc": ["en"], "test": lambda t, h: {"j": "zh", "q": "ch", "x": "sh"}.get(t["ini"]) == h["ini"]},
+    {"id": "retro2palatal", "type": "ini", "acc": ["en"], "test": lambda t, h: {"zh": "j", "ch": "q", "sh": "x"}.get(t["ini"]) == h["ini"]},
+    {"id": "c2k", "type": "ini", "acc": ["en"], "test": lambda t, h: t["ini"] == "c" and h["ini"] == "k"},
+    {"id": "c2s", "type": "ini", "acc": ["en"], "test": lambda t, h: t["ini"] == "c" and h["ini"] == "s"},
+    {"id": "q2k", "type": "ini", "acc": ["en"], "test": lambda t, h: t["ini"] == "q" and h["ini"] == "k"},
+    {"id": "x2s", "type": "ini", "acc": ["en"], "test": lambda t, h: t["ini"] == "x" and h["ini"] == "s"},
+    {"id": "z2zh", "type": "ini", "acc": ["en"], "test": lambda t, h: t["ini"] == "z" and h["ini"] == "j"},
+    {"id": "h2zero", "type": "ini", "acc": ["en"], "test": lambda t, h: t["ini"] == "h" and h["ini"] == ""},
+    {"id": "u2u", "type": "fin", "acc": ["en"], "test": lambda t, h: "ü" in t["fin"] and h["fin"] == t["fin"].replace("ü", "u")},
 ]
+for _r in RULES:  # 中英文標題與練習提示（與網頁 App 共用同一份文字）
+    _t = _EN["RULES"].get(_r["id"], {})
+    for _k in ("title", "tip", "title_en", "tip_en"):
+        if _k in _t:
+            _r[_k] = _t[_k]
 TYPICAL = {"hk": {"retro2flat", "n2l", "l2n", "n2ng", "ng2n", "u2i", "r2y", "hu2f"},
-           "tw": {"retro2flat", "flat2retro", "ng2n", "f2h", "r2l", "n2l"}}
-ACC_NAME = {"hk": "港式", "tw": "台式"}
+           "tw": {"retro2flat", "flat2retro", "ng2n", "f2h", "r2l", "n2l"},
+           "en": {"asp", "palatal2retro", "retro2palatal", "c2k", "c2s", "q2k", "x2s", "z2zh", "h2zero", "u2u", "r2l", "ng2n", "retro2flat"}}
+ACC_NAME_ZH = {"hk": "港式", "tw": "台式", "en": "英語母語"}
+ACC_NAME_EN = {"hk": "Hong Kong (Cantonese)", "tw": "Taiwanese", "en": "English"}
+acc_name = lambda a: (ACC_NAME_EN if LANG == "en" else ACC_NAME_ZH).get(a, a)
+TONE_TIP_EN = {1: "1st tone stays high and flat, like singing a high “laaa”. Do not let it drop at the end.", 2: "2nd tone rises from mid to high, like a surprised “Huh?”.",
+               3: "3rd tone dips low then rises a little. Before another 3rd tone it becomes a 2nd tone (你好 is said ní hǎo).",
+               4: "4th tone drops sharply from high to low, like a firm “No!”.", 0: "The neutral tone is short and light. Do not give it a full tone."}
 TONE_TIP = {1: "第一聲高而平，像唱歌的高音「啦——」，從頭到尾不要掉下來。", 2: "第二聲從中間往上揚，像疑問的「嗯？」。",
             3: "第三聲先降到最低再微微上揚；在另一個第三聲前要變成第二聲（如「你好」讀 ní hǎo）。",
             4: "第四聲從最高快速降到最低，像肯定的「是！」。", 0: "輕聲要讀得短而輕，不要給它完整的聲調。"}
@@ -369,14 +410,18 @@ def art_svg(right, wrong=None, labels=False, flow=False, title="口腔剖面發�
     s += [f'<path class="lip{" ok" if wrong and not same_lips else ""}" d="{d}"/>' for d in LIPS[right["lips"]]]
     if flow:
         if right.get("flow") == "nasal":
-            s.append('<path class="flow" d="M188,140 C192,96 182,64 120,58 C82,55 52,62 22,68"/><polygon class="flowh" points="16,69 24,64 24,73"/><text class="an k" x="92" y="40">氣流經鼻腔</text>')
+            s.append('<path class="flow" d="M188,140 C192,96 182,64 120,58 C82,55 52,62 22,68"/><polygon class="flowh" points="16,69 24,64 24,73"/>'
+                     f'<text class="an k" x="{86 if LANG == "en" else 92}" y="40">{L("氣流經鼻腔", "air through the nose")}</text>')
         else:
             s.append('<path class="flow" d="M188,140 C186,104 160,92 112,90 C80,90 52,98 22,100"/><polygon class="flowh" points="16,100 24,96 24,105"/>')
             if right.get("flow") == "lateral":
-                s.append('<text class="an k" x="96" y="140">氣流從舌頭兩側流出</text>')
+                s.append(f'<text class="an k" x="{84 if LANG == "en" else 96}" y="140">{L("氣流從舌頭兩側流出", "air flows around the tongue sides")}</text>')
     if labels:
-        for t, x, y, *lead in [["鼻腔", 122, 56], ["齒齦", 50, 70, 61, 86], ["硬顎", 92, 72], ["軟顎", 160, 72, 163, 82], ["舌尖", 62, 124],
-                               ["舌面", 98, 124], ["舌根", 146, 146], ["咽", 204, 150], ["上唇", 4, 86], ["下唇", 4, 124]]:
+        labs = ([["nasal cavity", 108, 56], ["gum ridge", 40, 70, 61, 86], ["hard palate", 84, 72], ["soft palate", 150, 72, 163, 82], ["tip", 62, 124],
+                 ["blade", 98, 124], ["back", 146, 146], ["throat", 201, 150], ["upper lip", 0, 86], ["lower lip", 0, 124]] if LANG == "en" else
+                [["鼻腔", 122, 56], ["齒齦", 50, 70, 61, 86], ["硬顎", 92, 72], ["軟顎", 160, 72, 163, 82], ["舌尖", 62, 124],
+                 ["舌面", 98, 124], ["舌根", 146, 146], ["咽", 204, 150], ["上唇", 4, 86], ["下唇", 4, 124]])
+        for t, x, y, *lead in labs:
             if lead: s.append(f'<path class="lead" d="M{x + 8},{y + 2} L{lead[0]},{lead[1]}"/>')
             s.append(f'<text class="an" x="{x}" y="{y}">{t}</text>')
     if wrong and wrong["c"] and (not right["c"] or wrong["c"] != right["c"]):
@@ -417,23 +462,26 @@ def esc(x): return html.escape(str(x))
 def error_payload(e, acc):
     t, h = e["t"], e.get("h")
     if e["kind"] == "tone":
-        return {"kind": "tone", "title": f'{TONE_NAME[t["tone"]]}讀成了{TONE_NAME[h["tone"]]}', "target": t, "heard": h,
-                "tip": TONE_TIP.get(t["tone"], ""), "right_chao": TONE_CHAO[t["tone"]], "wrong_chao": TONE_CHAO[h["tone"]]}
+        return {"kind": "tone", "title": L(f'{tone_name(t["tone"])}讀成了{tone_name(h["tone"])}', f'{tone_name(t["tone"])} said as {tone_name(h["tone"])}'),
+                "typical_for_accent": acc == "en", "target": t, "heard": h,
+                "tip": (TONE_TIP_EN if LANG == "en" else TONE_TIP).get(t["tone"], ""), "right_chao": tone_chao(t["tone"]), "wrong_chao": tone_chao(h["tone"])}
     if e["kind"] == "miss":
-        return {"kind": "miss", "title": f'「{t["ch"]}」沒有被聽到', "target": t, "heard": None,
-                "tip": "可能讀得太輕、太快，或和前後音連在一起。把每個字分開、放慢讀一次。"}
+        return {"kind": "miss", "title": L(f'「{t["ch"]}」沒有被聽到', f'“{t["ch"]}” was not heard'), "target": t, "heard": None,
+                "tip": L("可能讀得太輕、太快，或和前後音連在一起。把每個字分開、放慢讀一次。", "It may have been too soft, too fast, or blended into the next syllable. Say each character separately and slowly.")}
     is_ini = e["kind"] == "ini"
     R = ART[t["ini"]] if is_ini else FIN[fin_key(t["fin"], t["ini"])]
     W = ART[h["ini"]] if is_ini else FIN[fin_key(h["fin"], h["ini"])]
     tp = ini_label(t["ini"]) if is_ini else t["fin"]
     hp = ini_label(h["ini"]) if is_ini else h["fin"]
     rule = e.get("rule")
+    generic = (L(f"聲母 {tp} 讀成了 {hp}", f"Initial {tp} said as {hp}") if is_ini else L(f"韻母 {tp} 讀成了 {hp}", f"Final {tp} said as {hp}"))
     return {"kind": e["kind"], "rule_id": rule["id"] if rule else None,
-            "title": rule["title"] if rule else (f"聲母 {tp} 讀成了 {hp}" if is_ini else f"韻母 {tp} 讀成了 {hp}"),
+            "title": tr(rule, "title") if rule else generic,
             "typical_for_accent": bool(rule and rule["id"] in TYPICAL.get(acc, set())),
             "target": t, "heard": h, "target_part": tp, "heard_part": hp,
-            "right": {k: R[k] for k in ("place", "manner", "how")}, "wrong": {k: W[k] for k in ("place", "manner", "how")},
-            "tip": rule["tip"] if rule else f'把「{t["ch"]}」的{"聲母" if is_ini else "韻母"}單獨拉長練習，對照位置圖，確認{R["place"]}的位置正確。',
+            "right": {k: tr(R, k) for k in ("place", "manner", "how")}, "wrong": {k: tr(W, k) for k in ("place", "manner", "how")},
+            "tip": tr(rule, "tip") if rule else L(f'把「{t["ch"]}」的{"聲母" if is_ini else "韻母"}單獨拉長練習，對照位置圖，確認{R["place"]}的位置正確。',
+                                                f'Practise the {"initial" if is_ini else "final"} of “{t["ch"]}” on its own, slowly, and check the position diagram: {tr(R, "place")}.'),
             "_R": R, "_W": W}
 
 
@@ -441,37 +489,38 @@ def card_html(p, acc, svgs):
     t, h = p["target"], p["heard"]
     pair = (f'<span class="pair"><s>{esc(h["ch"])} {esc(pm(h))}</s> → <b>{esc(t["ch"])} {esc(pm(t))}</b></span>' if h
             else f'<span class="pair"><b>{esc(pm(t))}</b></span>')
-    kind = {"ini": "聲母", "fin": "韻母", "tone": "聲調", "miss": "漏讀"}[p["kind"]]
-    tag = f'<span class="acc">{ACC_NAME[acc]}口音常見</span>' if p.get("typical_for_accent") else ""
+    kind = {"ini": L("聲母", "INITIAL"), "fin": L("韻母", "FINAL"), "tone": L("聲調", "TONE"), "miss": L("漏讀", "MISSED")}[p["kind"]]
+    tag = (f'<span class="acc">{L(acc_name(acc) + "口音常見", "Typical for " + acc_name(acc) + " speakers")}</span>' if p.get("typical_for_accent") else "")
     head = f'<header><span class="kind">{kind}</span><h3>{esc(p["title"])}</h3>{tag}{pair}</header>'
     if p["kind"] == "tone":
         a, b = tone_svg(t["tone"], h["tone"]), tone_svg(t["tone"])
         svgs += [(f'tone-compare-{t["tone"]}-vs-{h["tone"]}', a), (f'tone-{t["tone"]}', b)]
-        figs = (f'<figure><p class="ft">比較圖（五度標記）</p>{a}<figcaption><i class="sw bad"></i>你的 {p["wrong_chao"]}　<i class="sw ok"></i>正確 {p["right_chao"]}</figcaption></figure>'
-                f'<figure><p class="ft">正確聲調走勢</p>{b}<figcaption>{esc(TONE_NAME[t["tone"]])}：調值 {p["right_chao"]}</figcaption></figure>')
-        body = f'<p class="tip"><b>練習：</b>{esc(p["tip"])}</p>'
+        figs = (f'<figure><p class="ft">{L("比較圖（五度標記）", "Comparison (5-level pitch scale)")}</p>{a}<figcaption><i class="sw bad"></i>{L("你的", "Yours")} {p["wrong_chao"]}　<i class="sw ok"></i>{L("正確", "Target")} {p["right_chao"]}</figcaption></figure>'
+                f'<figure><p class="ft">{L("正確聲調走勢", "Target tone contour")}</p>{b}<figcaption>{esc(tone_name(t["tone"]))}{L("：調值 ", ": pitch ")}{p["right_chao"]}</figcaption></figure>')
+        why = (f'<p>{L("英文用語調表達情緒，中文的聲調卻會改變字義：mā 媽、má 麻、mǎ 馬、mà 罵是四個不同的字。", "English uses pitch for emotion, but in Mandarin pitch changes the word itself: mā 媽 (mother), má 麻 (hemp), mǎ 馬 (horse), mà 罵 (scold).")}</p>' if acc == "en" else "")
+        body = f'{why}<p class="tip"><b>{L("練習：", "Practice: ")}</b>{esc(p["tip"])}</p>'
     elif p["kind"] == "miss":
         R = ART[t["ini"]]; F = FIN[fin_key(t["fin"], t["ini"])]
         a, b = art_svg(R, labels=True, flow=True), art_svg(F, flow=True)
         svgs += [(f'position-{t["py"]}-initial', a), (f'position-{t["py"]}-final', b)]
-        figs = (f'<figure><p class="ft">正確發音位置圖（聲母 {esc(ini_label(t["ini"]))}）</p>{a}<figcaption>{esc(R["place"])}</figcaption></figure>'
-                f'<figure><p class="ft">韻母 {esc(t["fin"])}</p>{b}<figcaption>{esc(F["manner"])}</figcaption></figure>')
-        body = f'<p class="tip"><b>建議：</b>{esc(p["tip"])}</p>'
+        figs = (f'<figure><p class="ft">{L("正確發音位置圖（聲母 ", "Target position (initial ")}{esc(ini_label(t["ini"]))}）</p>{a}<figcaption>{esc(tr(R, "place"))}</figcaption></figure>'
+                f'<figure><p class="ft">{L("韻母 ", "Final ")}{esc(t["fin"])}</p>{b}<figcaption>{esc(tr(F, "manner"))}</figcaption></figure>')
+        body = f'<p class="tip"><b>{L("建議：", "Tip: ")}</b>{esc(p["tip"])}</p>'
     else:
         R, W = p["_R"], p["_W"]
         same = R["t"] == W["t"] and R["lips"] == W["lips"] and R["vel"] == W["vel"]
         a = art_svg(R, None if same else W, title=f'比較圖：{p["heard_part"]} 與 {p["target_part"]}')
         b = art_svg(R, labels=True, flow=True, title=f'{p["target_part"]} 的正確發音位置')
         svgs += [(f'compare-{p["heard_part"]}-vs-{p["target_part"]}', a), (f'position-{p["target_part"]}', b)]
-        figs = (f'<figure><p class="ft">錯誤音 vs 正確音 比較圖</p>{a}<figcaption><i class="sw bad"></i>你發的 {esc(p["heard_part"])}：{esc(W["place"])}<br><i class="sw ok"></i>正確 {esc(p["target_part"])}：{esc(R["place"])}</figcaption></figure>'
-                f'<figure><p class="ft">正確發音位置圖：{esc(p["target_part"])}</p>{b}<figcaption>● 綠點＝{esc(R["place"])}</figcaption></figure>')
-        lab = "聲母" if p["kind"] == "ini" else "韻母"
-        body = (f'<table><thead><tr><th></th><th>你發的音</th><th>正確的音</th></tr></thead><tbody>'
-                f'<tr><th>字／拼音</th><td class="w">{esc(h["ch"])} {esc(pm(h))}</td><td class="r">{esc(t["ch"])} {esc(pm(t))}</td></tr>'
+        figs = (f'<figure><p class="ft">{L("錯誤音 vs 正確音 比較圖", "What you said vs target")}</p>{a}<figcaption><i class="sw bad"></i>{L("你發的", "You said")} {esc(p["heard_part"])}: {esc(tr(W, "place"))}<br><i class="sw ok"></i>{L("正確", "Target")} {esc(p["target_part"])}: {esc(tr(R, "place"))}</figcaption></figure>'
+                f'<figure><p class="ft">{L("正確發音位置圖：", "Correct position: ")}{esc(p["target_part"])}</p>{b}<figcaption>{L("● 綠點＝", "● Green dot = ")}{esc(tr(R, "place"))}</figcaption></figure>')
+        lab = L("聲母", "Initial") if p["kind"] == "ini" else L("韻母", "Final")
+        body = (f'<table><thead><tr><th></th><th>{L("你發的音", "You said")}</th><th>{L("正確的音", "Target")}</th></tr></thead><tbody>'
+                f'<tr><th>{L("字／拼音", "Character / pinyin")}</th><td class="w">{esc(h["ch"])} {esc(pm(h))}</td><td class="r">{esc(t["ch"])} {esc(pm(t))}</td></tr>'
                 f'<tr><th>{lab}</th><td class="w">{esc(p["heard_part"])}</td><td class="r">{esc(p["target_part"])}</td></tr>'
-                f'<tr><th>發音部位</th><td>{esc(W["place"])}</td><td>{esc(R["place"])}</td></tr>'
-                f'<tr><th>發音方法</th><td>{esc(W["manner"])}</td><td>{esc(R["manner"])}</td></tr></tbody></table>'
-                f'<p><b>正確發法：</b>{esc(R["how"])}</p><p class="tip"><b>練習：</b>{esc(p["tip"])}</p>')
+                f'<tr><th>{L("發音部位", "Place")}</th><td>{esc(tr(W, "place"))}</td><td>{esc(tr(R, "place"))}</td></tr>'
+                f'<tr><th>{L("發音方法", "Manner")}</th><td>{esc(tr(W, "manner"))}</td><td>{esc(tr(R, "manner"))}</td></tr></tbody></table>'
+                f'<p><b>{L("正確發法：", "How to say it: ")}</b>{esc(tr(R, "how"))}</p><p class="tip"><b>{L("練習：", "Practice: ")}</b>{esc(p["tip"])}</p>')
     return f'<article>{head}<div class="figs">{figs}</div>{body}</article>'
 
 
@@ -496,13 +545,13 @@ def report_html(target_text, heard_text, acc, pairs, payloads, score, svgs):
     for p in pairs:
         t, h = p["t"], p["h"]
         if not t: continue
-        hh = "✓" if p["state"] == "ok" else (f'{esc(h["ch"])} {esc(pm(h))}' if h else "沒聽到")
+        hh = "✓" if p["state"] == "ok" else (f'{esc(h["ch"])} {esc(pm(h))}' if h else L("沒聽到", "missed"))
         chips.append(f'<div class="al {p["state"]}"><div>{esc(pm(t))}</div><div class="c">{esc(t["ch"])}</div><div>{hh}</div></div>')
-    cards = "".join(card_html(p, acc, svgs) for p in payloads) or '<p class="good">✓ 每個音節都正確，發音標準！</p>'
-    return (f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>普通話發音診斷報告</title><style>{PAGE_CSS}</style></head><body><div class="wrap">'
-            f'<h1>普通話標準發音訓練與診斷</h1><p class="sub">{ACC_NAME.get(acc, "")}口音診斷 · 紅色虛線＝你發出的音，綠色實線＝正確的音</p>'
-            f'<div class="sum"><div>目標：<b>{esc(target_text)}</b>　聽到：<b>{esc(heard_text)}</b></div><div class="score">{score} 分</div><div class="align">{"".join(chips)}</div></div>'
+    cards = "".join(card_html(p, acc, svgs) for p in payloads) or f'<p class="good">{L("✓ 每個音節都正確，發音標準！", "✓ Every syllable is correct. Well done!")}</p>'
+    return (f'<!doctype html><html lang="{L("zh-Hant", "en")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{L("普通話發音診斷報告", "Mandarin Pronunciation Report")}</title><style>{PAGE_CSS}</style></head><body><div class="wrap">'
+            f'<h1>{L("普通話標準發音訓練與診斷", "Mandarin Pronunciation Training & Diagnosis")}</h1><p class="sub">{L(acc_name(acc) + "口音診斷 · 紅色虛線＝你發出的音，綠色實線＝正確的音", "Accent profile: " + acc_name(acc) + " speakers · Red dashed = what you said, green solid = target")}</p>'
+            f'<div class="sum"><div>{L("目標：", "Target: ")}<b>{esc(target_text)}</b>　{L("聽到：", "Heard: ")}<b>{esc(heard_text)}</b></div><div class="score">{score}{L(" 分", " / 100")}</div><div class="align">{"".join(chips)}</div></div>'
             f'{cards}</div></body></html>')
 
 
@@ -512,13 +561,16 @@ def clean(p):
 
 def main():
     ap = argparse.ArgumentParser(description="普通話標準發音訓練與診斷")
-    ap.add_argument("--accent", choices=["hk", "tw"], default="hk", help="hk＝港式，tw＝台式")
+    ap.add_argument("--accent", choices=["hk", "tw", "en"], default="hk", help="hk＝港式，tw＝台式，en＝英語母語者")
+    ap.add_argument("--lang", choices=["zh", "en"], default="zh", help="報告語言：zh 中文、en English")
     ap.add_argument("--target"); ap.add_argument("--target-py")
     ap.add_argument("--heard"); ap.add_argument("--heard-py")
     ap.add_argument("--out", default="report.html")
     ap.add_argument("--svg-dir"); ap.add_argument("--json", action="store_true")
     ap.add_argument("--chart"); ap.add_argument("--vs")
     a = ap.parse_args()
+    global LANG
+    LANG = a.lang
 
     if a.chart:
         kind = a.chart.split(":")[0]
@@ -550,7 +602,7 @@ def main():
                           "alignment": [{"target": p["t"], "heard": p["h"], "state": p["state"]} for p in pairs],
                           "errors": [clean(p) for p in payloads], "report": os.path.abspath(a.out)}, ensure_ascii=False, indent=1))
     else:
-        print(f"分數 {score}；錯誤 {len(payloads)} 項；報告：{os.path.abspath(a.out)}")
+        print(L(f"分數 {score}；錯誤 {len(payloads)} 項；報告：{os.path.abspath(a.out)}", f"Score {score}; {len(payloads)} error(s); report: {os.path.abspath(a.out)}"))
 
 
 if __name__ == "__main__":

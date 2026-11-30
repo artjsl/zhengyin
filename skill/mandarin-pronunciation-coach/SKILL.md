@@ -1,17 +1,21 @@
 ---
 name: mandarin-pronunciation-coach
-description: 普通話標準發音訓練與診斷（Mandarin pronunciation coach for Hong Kong / Cantonese-accented and Taiwanese-accented speakers）。診斷不標準的普通話／國語發音，找出錯誤的聲母、韻母、聲調，畫出「錯誤音 vs 正確音」的口腔比較圖與正確發音位置圖，並給出練習方法與練習題。只要使用者提到普通話、國語、華語發音不標準、港式／台式口音、翹舌、平舌、zh ch sh、n l 不分、前後鼻音、ü、捲舌、聲調、「我把 A 讀成 B」、想練習發音或要發音練習題，或貼上語音辨識結果想知道哪裡讀錯，都應使用這個 skill，即使使用者沒有明說要「診斷」。
+description: 普通話標準發音訓練與診斷 — Mandarin Chinese pronunciation coach and diagnosis for Hong Kong (Cantonese), Taiwanese, and English-speaking learners (US, UK, South Africa, Australia, Canada…). Finds wrong initials, finals and tones, draws "what you said vs target" mouth diagrams and correct articulation diagrams, explains why, and gives drills — in Chinese or English. Use whenever someone mentions Mandarin / 普通話 / 國語 / Chinese pronunciation, tones, pinyin sounds (zh ch sh, j q x, ü, c, q, x, r, n/l, -n/-ng, aspiration b/p), a Hong Kong, Taiwanese or English/American/British accent in Chinese, says "I say A but it sounds like B" / 「我把 A 讀成 B」, pastes a speech-recognition result to check, or asks for Chinese pronunciation practice, even if they never say "diagnose".
 ---
 
 # 普通話標準發音訓練與診斷
 
-幫助母語為粵語（港式）或閩南語／台灣國語（台式）的人，把普通話／國語說得更標準。核心做法是比對「應該讀的音」和「實際讀出來（或被聽成）的音」，逐音節找出錯在聲母、韻母還是聲調，然後用圖說明舌頭、嘴唇、軟顎應該在哪裡。
+幫助三類學習者把普通話／國語說得更標準：母語為粵語（港式）、閩南語／台灣國語（台式），以及英語母語者（美國、英國、南非、澳洲、加拿大等學中文的外國人）。核心做法是比對「應該讀的音」和「實際讀出來（或被聽成）的音」，逐音節找出錯在聲母、韻母還是聲調，然後用圖說明舌頭、嘴唇、軟顎應該在哪裡。
 
-回答一律使用使用者的書寫習慣（繁體或簡體）。說明要具體、口語，像一位耐心的正音老師。
+**回答語言與字體**：使用者用英文提問就用英文回答，並加上 `--lang en` 產生英文報告與英文圖示標籤；用中文提問就用中文。中文部分跟隨使用者的書寫習慣（繁體或簡體）：腳本會照你給的字顯示，所以簡體使用者就用簡體字傳入 `--target`／`--heard`。對外國學習者，每個中文字都附上拼音，必要時加英文意思。說明要具體、口語，像一位耐心的正音老師。
 
 ## 1. 先釐清三件事
 
-1. **口音類型**：港式（`hk`）或台式（`tw`）。使用者沒說時，從線索判斷（提到香港、粵語、廣東話 → hk；台灣、台語、閩南語 → tw）。真的無法判斷就用 hk，並在回答中說明可以切換。
+1. **口音類型**：港式（`hk`）、台式（`tw`）或英語母語者（`en`）。使用者沒說時，從線索判斷：
+   - 提到香港、粵語、廣東話 → `hk`
+   - 台灣、台語、閩南語 → `tw`
+   - 用英文提問、自稱 American / British / South African / Australian 等，或是外國學生 → `en`
+   真的無法判斷時，中文提問用 `hk`，英文提問用 `en`，並在回答中說明可以切換。
 2. **目標讀音**：使用者想說的字詞或句子。
 3. **實際讀音**：可能來自：
    - 語音辨識結果（使用者貼上「系統聽成 XXX」）
@@ -28,6 +32,9 @@ description: 普通話標準發音訓練與診斷（Mandarin pronunciation coach
 ```bash
 # 只給中文：需要 pypinyin（先試 pip install pypinyin）
 python scripts/diagnose.py --accent hk --target 詩人 --heard 私人 --out 診斷報告.html --json
+
+# 英語母語者、英文報告（English learner, English report）
+python scripts/diagnose.py --accent en --lang en --target 西瓜 --heard 诗瓜 --out report.html --json
 
 # 沒有 pypinyin 或遇到多音字時，自己提供數字標調拼音（空白分隔，輕聲用 0）
 python scripts/diagnose.py --accent tw --target 朋友 --target-py "peng2 you0" --heard 盆友 --heard-py "pen2 you0" --json
@@ -47,6 +54,7 @@ python scripts/diagnose.py --chart ini:sh --out sh位置圖.svg           # 正�
 python scripts/diagnose.py --chart ini:sh --vs ini:s --out 比較.svg    # 正確 sh（綠實線）vs 錯誤 s（紅虛線）
 python scripts/diagnose.py --chart fin:ng --vs fin:n --out 鼻音.svg
 python scripts/diagnose.py --chart tone:3 --vs tone:2 --out 聲調.svg   # 五度標記聲調比較
+python scripts/diagnose.py --lang en --chart ini:x --vs ini:sh --out x-vs-sh.svg   # 英文標籤 English labels
 ```
 
 聲母代號：`ini:b p m f d t n l g k h j q x zh ch sh r z c s`；韻母代號：`fin:n`（前鼻音）、`fin:ng`（後鼻音）、`fin:i`、`fin:ü`、`fin:u`、`fin:o`、`fin:e`、`fin:a`、`fin:er`、`fin:zi`（資的 -i）、`fin:zhi`（知的 -i）；聲調：`tone:0`–`tone:4`。
@@ -58,7 +66,7 @@ python scripts/diagnose.py --chart tone:3 --vs tone:2 --out 聲調.svg   # 五�
 1. **總結**：分數和一句話結論（例如「兩個字錯一個：『詩』的翹舌沒翹起來」）。
 2. **每個錯誤一小段**：
    - 錯在哪：你讀成 X（拼音），正確是 Y（拼音）
-   - 為什麼會這樣：只在規則屬於該口音典型錯誤時才說，原因見 `references/accent-patterns.md`，例如粵語沒有翹舌音
+   - 為什麼會這樣：只在規則屬於該口音典型錯誤時才說，原因見 `references/accent-patterns.md`（英語母語者那一節有現成的英文說明），例如粵語沒有翹舌音、英文字母 c 常讀 k
    - 正確的舌位／唇形，一兩句即可，引用 JSON 的 `right.how`
    - 一個立刻能做的練習，引用 `tip`，或從 references 挑最小對比詞
 3. **下一步**：從 `references/drills.md` 挑 3–5 個針對這個錯誤的練習詞（含常見誤讀），請使用者再讀一次。
@@ -70,6 +78,7 @@ python scripts/diagnose.py --chart tone:3 --vs tone:2 --out 聲調.svg   # 五�
 使用者想練習、要題目、或問「我是香港人，最該練什麼？」時：
 
 - 依口音從 `references/drills.md` 選一個主題，給 5 個最小對比詞，每個附拼音和常見誤讀。先易後難：單字 → 雙字詞 → 繞口令或句子。
+- 英語母語者先從**四聲**和**送氣**開始，這兩項影響聽懂度最大；用英文說明時，拿英文單字對照（b 像 spy 的 p、c 像 cats 的 ts）。
 - 每個主題附一張正確發音位置圖（`--chart`），讓使用者對照。
 - 請使用者讀完後回報辨識結果或自己的感覺，再用第 2 節診斷。
 

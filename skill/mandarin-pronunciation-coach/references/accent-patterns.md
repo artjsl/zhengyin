@@ -1,10 +1,11 @@
-# 港式與台式普通話常見發音問題
+# 港式、台式與英語母語者的普通話常見發音問題
 
 說明每種錯誤「為什麼會發生」，用來寫診斷回答的原因段落。規則 ID 對應 `scripts/diagnose.py` 的 `rule_id`。
 
 ## 目錄
 - 港式（粵語母語）
 - 台式（閩南語／台灣國語影響）
+- 英語母語者 English speakers（美、英、南非、澳、加等）
 - 兩地共通
 - 聲調補充
 
@@ -42,6 +43,33 @@
 - **兒化幾乎不用**：這不一定算錯，台灣標準國語本來就少用兒化。提醒使用者依需要（考試、對大陸聽眾）選擇。
 - **uo → o**：「我 wǒ」讀得像「ǒ」。
 - **第三聲只讀半上**（21），不上揚。在台灣國語中可接受，但單字或句尾要讀完整 214 才標準。
+
+## 英語母語者 English speakers
+
+適用於美國、英國、南非、澳洲、加拿大等以英語為母語的學習者。英語母語者最大的困難是**聲調**，其次是**送氣**和**拼音字母的英文讀法**。用英文回答時，可直接使用 Explanation 欄。
+
+| 規則 ID | 錯誤 | 例子 | 原因（中文） | Explanation (English) |
+|---|---|---|---|---|
+| （聲調） | 聲調錯誤 | 麻 má → 馬 mǎ；媽 → 罵 | 英文用音高表達情緒和語氣，不區分字義；句尾上揚、強調時重讀都會蓋掉原本的聲調 | English uses pitch for emotion and intonation, not word meaning. Rising question intonation or stress overrides the lexical tone. |
+| asp | 送氣／不送氣混淆 | 爸 bà → 怕 pà；肚 → 兔 | 英文的 b/p 是清濁對立，中文是送氣對立；英語母語者常把 b 讀成濁音或把 p 讀太弱 | English contrasts voiced vs voiceless (b/p); Mandarin contrasts unaspirated vs aspirated. Mandarin b is like the p in “spy”, p like the p in “pie”. |
+| palatal2retro | j q x → zh ch sh | 西 xī → 詩 shī；雞 → 知 | 英文沒有舌面前音，直覺套用英文 j / ch / sh | English has no alveolo-palatal sounds, so learners substitute English j / ch / sh. Keep the tongue tip down behind the lower teeth. |
+| retro2palatal | zh ch sh → j q x | 知 → 雞 | 舌尖沒有翹起 | The tongue tip is not curled up and back. |
+| c2k | c 讀成 k | 草 cǎo → 考 kǎo | 英文字母 c 常讀 k | The letter c is usually k in English; in pinyin it is “ts”. |
+| c2s | c 讀成 s | 次 cì → 四 sì | 英文 c 在 i、e 前讀 s | In English c before i/e sounds like s; pinyin c is still “ts”. |
+| q2k | q 讀成 k | 七 qī → kī | 英文 q 讀 k（queen） | English q sounds like k (queen); pinyin q is a ch-like sound. |
+| x2s | x 讀成 s（或 ks、z） | 西 xī → 思 sī | 英文 x 讀 ks 或 z | English x is “ks” or “z”; pinyin x is between s and sh with the tongue tip down. |
+| z2zh | z 讀成英文 j | 字 zì | 英文 z 是濁音 | English z is voiced; pinyin z is “dz” as in “beds”. |
+| h2zero | h 太弱 | 好 hǎo → 襖 ǎo | 英文 h 只是氣音，中文 h 是舌根摩擦 | English h is just breath; Mandarin h has friction at the back of the mouth (like Scottish “loch”). |
+| u2u | ü 讀成 u | 綠 lǜ → 路 lù；女 → 怒 | 英文沒有 ü；拼音 ju qu xu yu 裡省略了兩點 | English has no ü, and pinyin drops the dots in ju, qu, xu, yu, so learners read them as “oo”. |
+| r2l | r 讀成 l（或英文捲舌 r） | 熱 rè → 樂 lè | 英文 r 會圓唇，被聽成 l 或 w | English r is rounded and can be heard as l or w; Mandarin r is unrounded with the tongue tip curled. |
+| ng2n | -ng 讀成 -n | 京 → 金 | 鼻音韻尾不清楚 | The back nasal is weak. |
+
+其他英語母語者特徵（腳本不一定看得出來，可在回答中補充）：
+- **e** 讀成英文 bed 的 e（應為後半高不圓唇元音，近似 “uh”）。
+- **-i** 在 zi ci si / zhi chi shi ri 後讀成 “ee”（應延續舌尖位置）。
+- **-ian** 讀成 “ee-an”（應接近 “yen”）；**-ui** 讀成 “wee”（應為 uei）。
+- **第三聲**讀得太完整、太長；句中第三聲通常只讀低降的「半上」。
+- 把每個字讀得一樣重，缺少輕聲（謝謝 xièxie、朋友 péngyou）。
 
 ## 兩地共通
 
