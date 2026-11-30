@@ -4,3 +4,7 @@ cd "$(dirname "$0")"
 { printf '<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%%}</style>\n</head>\n<body>\n'
   sed 's#https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js#vendor/pinyin-pro.js#' ../zhengyin/index.html
   printf '\n</body>\n</html>\n'; } > index.html
+# 語法檢查：抽出最後一段 <script> 用 node 檢查
+python3 -c "
+import re,sys;s=open('index.html',encoding='utf8').read()
+open('/tmp/zy-check.js','w').write(re.findall(r'<script>(.*?)</script>',s,re.S)[-1])" && node --check /tmp/zy-check.js && echo "語法檢查通過"

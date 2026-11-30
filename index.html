@@ -217,7 +217,7 @@ table.cmp .m{font-family:var(--f-mono)}
           <label class="btn" for="capture" id="capture-btn">用手機錄音機錄一段</label>
           <input id="capture" type="file" accept="audio/*" capture hidden>
           <label class="btn" for="upload">上傳錄音檔分析</label>
-          <input id="upload" type="file" accept="audio/*" hidden>
+          <input id="upload" type="file" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.oga,.opus,.webm,.flac,.caf,.amr,.3gp,.mp4,.mov" hidden>
         </div>
         <p class="alert" id="alert" role="alert" hidden></p>
         <div class="status" id="status">
@@ -928,7 +928,17 @@ $("#rec-only").addEventListener("click",()=>{
   recOnly=true;alertMsg("");$("#rec-only").textContent="■ 停止錄音";startRecording(true);
 });
 $("#play-mine").addEventListener("click",()=>{audio.currentTime=0;audio.play().catch(()=>{})});
-$("#upload").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(engine==="whisper"&&!dict){buffer="";finalized=false;whisperPending=true}useAudio(f);e.target.value=""});
+$("#upload").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  alertMsg("");$("#live").textContent="讀取錄音檔：「"+f.name+"」…";
+  try{await decode16k(f)}catch(err){
+    const ext=(f.name.split(".").pop()||"").toLowerCase();
+    alertMsg("<b>無法讀取「"+esc(f.name)+"」。</b>瀏覽器不支援這種音訊格式"+(ext?"（."+esc(ext)+"）":"")+"。"+
+      (ext==="qta"?"iPhone「語音備忘錄」的 .qta 檔在電腦瀏覽器打不開：請在 iPhone 上把該備忘錄「分享 → 儲存到檔案」或改用 .m4a 格式（設定 → App → 語音備忘錄 → 音訊品質選「壓縮」），再上傳。":
+       "請改用 mp3、m4a、wav 或 webm 格式；也可以直接按大紅鍵在這個頁面錄音。"));
+    $("#live").textContent="";return}
+  if(WHISPER_OK&&!dict){buffer="";finalized=false;hadError=false;whisperPending=true;if(!whisperReady)preloadWhisper()}
+  else $("#live").textContent="已載入錄音檔（此環境只能分析聲調，無法辨識檔案內容）";
+  useAudio(f)});
 $("#engine-select").addEventListener("change",e=>{engine=e.target.value;store.set("zyj-engine",engine);syncEngineUI();showEngine()});
 $("#model-select").addEventListener("change",()=>{whisperReady=false;if(worker&&worker!==mainBridge){worker.terminate();worker=null;workerAlive=false}syncEngineUI()});
 $("#preload").addEventListener("click",preloadWhisper);
