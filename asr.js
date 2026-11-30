@@ -50,5 +50,8 @@ export async function run(model, audio) {
   let text = (out && out.text) || "";
   // 移除幻覺造成的重複片段（同一段文字連續出現 3 次以上）
   text = text.replace(/(.{2,12}?)\1{2,}/g, "$1");
+  // Whisper 在雜音／靜音時常「幻聽」出字幕署名、訂閱提示等，括號內容也一併去掉
+  text = text.replace(/[（(\[【][^）)\]】]*[）)\]】]/g, "").trim();
+  if (/字幕|訂閱|订阅|點贊|点赞|點讚|打賞|打赏|Amara|謝謝觀看|谢谢观看|感謝觀看|感谢观看|請不吝|请不吝/i.test(text)) text = "";
   return text;
 }

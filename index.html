@@ -665,15 +665,31 @@ function alertMsg(html){const a=$("#alert");if(!html){a.hidden=true;a.innerHTML=
 async function startRecording(solo){
   if(IN_VIEWER){$("#recstate").textContent="錄音：線上版的麥克風由聽寫功能使用，無法另存聲音（可用「用手機錄音機」或獨立版）";return}
   if(!solo&&IS_MOBILE&&NativeSR){$("#recstate").textContent="錄音：手機無法同時錄音和辨識，請另按「只錄音」";return}
-  if(!navigator.mediaDevices||!window.MediaRecorder){$("#recstate").textContent="錄音：此瀏覽器不支援";return}
+  // AudioContext 必須在按鍵當下（await 之前）建立，iPhone 才允許
+  const AC=window.AudioContext||window.webkitAudioContext;let ctx=null;
+  if(AC){try{ctx=new AC();if(ctx.resume)ctx.resume().catch(()=>{})}catch(e){ctx=null}}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||(!ctx&&!window.MediaRecorder)){
+    if(ctx)try{ctx.close()}catch(e){}
+    $("#recstate").textContent="錄音：此瀏覽器不支援";alertMsg("<b>這個瀏覽器不支援網頁錄音。</b>請更新系統，或改用 Safari／Chrome。");return}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
-    chunks=[];mediaRec=new MediaRecorder(stream);
-    mediaRec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    mediaRec.onstop=()=>{const blob=new Blob(chunks,{type:mediaRec.mimeType||"audio/webm"});stream.getTracks().forEach(t=>t.stop());useAudio(blob)};
-    mediaRec.start();$("#recstate").textContent="錄音：錄製中";
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+    if(ctx){
+      if(ctx.state==="suspended")await ctx.resume().catch(()=>{});
+      const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1),sink=ctx.createGain();
+      sink.gain.value=0;const bufs=[];
+      proc.onaudioprocess=e=>{bufs.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
+      src.connect(proc);proc.connect(sink);sink.connect(ctx.destination);
+      pcm={ctx,src,proc,sink,bufs,rate:ctx.sampleRate};
+    }else{
+      chunks=[];mediaRec=new MediaRecorder(stream);
+      mediaRec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+      mediaRec.onstop=()=>{const blob=new Blob(chunks,{type:mediaRec.mimeType||"audio/webm"});stream.getTracks().forEach(t=>t.stop());useAudio(blob)};
+      mediaRec.start();
+    }
+    $("#recstate").textContent="錄音：錄製中";
     if(!listening&&!recOnly)stopRecording();
-  }catch(e){$("#recstate").textContent="錄音：無法使用麥克風（"+(e&&e.name||"錯誤")+"）";
+  }catch(e){if(ctx)try{ctx.close()}catch(x){}
+    $("#recstate").textContent="錄音：無法使用麥克風（"+(e&&e.name||"錯誤")+"）";
     if(solo){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）";$("#live").textContent="";
       const ua=navigator.userAgent;
       const app=/CriOS/.test(ua)?"Chrome":/FxiOS/.test(ua)?"Firefox":/EdgiOS/.test(ua)?"Edge":/Line\//.test(ua)?"LINE":null;
@@ -682,7 +698,29 @@ async function startRecording(solo){
         "<b>無法錄音：</b>請到 iPhone「設定 → App → Safari → 麥克風」選擇「允許」或「詢問」，然後關掉這個分頁再重新開啟。")}
     if(!dict&&!NativeSR)alertMsg("<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。");}
 }
-function stopRecording(){if(mediaRec&&mediaRec.state==="recording")mediaRec.stop()}
+let pcm=null;
+function isRecording(){return !!pcm||!!(mediaRec&&mediaRec.state==="recording")}
+function stopRecording(){
+  if(pcm){const p=pcm;pcm=null;
+    try{p.proc.onaudioprocess=null;p.src.disconnect();p.proc.disconnect();p.sink.disconnect()}catch(e){}
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    try{p.ctx.close()}catch(e){}
+    useAudio(encodeWav(p.bufs,p.rate));return}
+  if(mediaRec&&mediaRec.state==="recording")mediaRec.stop();
+}
+/* 把錄到的聲音存成 16 kHz 單聲道 WAV：所有手機與電腦瀏覽器都能播放、解析 */
+function encodeWav(bufs,rate){
+  let n=0;bufs.forEach(b=>n+=b.length);const all=new Float32Array(n);let o=0;bufs.forEach(b=>{all.set(b,o);o+=b.length});
+  const R=16000,ratio=rate/R,m=Math.max(0,Math.floor(n/ratio)),pcm16=new Int16Array(m);
+  for(let i=0;i<m;i++){const a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio));let s=0;for(let k=a;k<b;k++)s+=all[k];
+    const v=Math.max(-1,Math.min(1,b>a?s/(b-a):all[a]||0));pcm16[i]=v<0?v*32768:v*32767}
+  const buf=new ArrayBuffer(44+pcm16.length*2),dv=new DataView(buf);
+  const w=(off,str)=>{for(let i=0;i<str.length;i++)dv.setUint8(off+i,str.charCodeAt(i))};
+  w(0,"RIFF");dv.setUint32(4,36+pcm16.length*2,true);w(8,"WAVE");w(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,R,true);dv.setUint32(28,R*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,"data");dv.setUint32(40,pcm16.length*2,true);
+  new Int16Array(buf,44).set(pcm16);
+  return new Blob([buf],{type:"audio/wav"});
+}
 function useAudio(blob){
   if(whisperPending){whisperPending=false;transcribe(blob)}
   if(recOnly){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）"}
@@ -806,7 +844,8 @@ async function transcribe(blob){
 const WHISPER_OK=!IN_VIEWER&&typeof WebAssembly==="object"&&typeof Worker==="function";
 let engine=null;
 function pickEngine(){
-  const saved=store.get("zyj-engine",null);
+  const saved=store.get("zyj-engine2",null);
+  if(IS_MOBILE&&WHISPER_OK&&saved!=="browser")return "whisper";
   const browserOK=!!NativeSR&&!IOS_OTHER_BROWSER&&!IN_VIEWER;
   if(saved==="whisper"&&WHISPER_OK)return "whisper";
   if(saved==="browser"&&browserOK)return "browser";
@@ -853,7 +892,7 @@ function startListening(){
   if(!dict&&engine==="whisper"){
     if(!whisperReady)preloadWhisper();
     whisperPending=true;setListening(true);$("#live").textContent="錄音中…讀完按一下停止";
-    startRecording(true).then(()=>{if(!mediaRec||mediaRec.state!=="recording"){whisperPending=false;setListening(false);if(/錄音中/.test($("#live").textContent))$("#live").textContent=""}});
+    startRecording(true).then(()=>{if(!isRecording()){whisperPending=false;setListening(false);if(/錄音中/.test($("#live").textContent))$("#live").textContent=""}});
     clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},30000);
     return;
   }
@@ -939,7 +978,7 @@ $("#upload").addEventListener("change",async e=>{const f=e.target.files[0];e.tar
   if(WHISPER_OK&&!dict){buffer="";finalized=false;hadError=false;whisperPending=true;if(!whisperReady)preloadWhisper()}
   else $("#live").textContent="已載入錄音檔（此環境只能分析聲調，無法辨識檔案內容）";
   useAudio(f)});
-$("#engine-select").addEventListener("change",e=>{engine=e.target.value;store.set("zyj-engine",engine);syncEngineUI();showEngine()});
+$("#engine-select").addEventListener("change",e=>{engine=e.target.value;store.set("zyj-engine2",engine);syncEngineUI();showEngine()});
 $("#model-select").addEventListener("change",()=>{whisperReady=false;if(worker&&worker!==mainBridge){worker.terminate();worker=null;workerAlive=false}syncEngineUI()});
 $("#preload").addEventListener("click",preloadWhisper);
 $("#capture").addEventListener("change",e=>{const f=e.target.files[0];if(f){useAudio(f);$("details.manual").open=true}});
