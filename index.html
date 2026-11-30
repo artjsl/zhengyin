@@ -729,7 +729,9 @@ window.addEventListener("resize",()=>drawPitch());
 const NativeSR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let listening=false,buffer="",rec=null,stopTimer=null,dictNoLang=false,finalized=false;
 function engineName(){return dict?"Claude 聽寫":IN_VIEWER?"此視窗不提供麥克風":NativeSR?"瀏覽器語音辨識（"+langCode()+"）":"無（請手動輸入）"}
-let hadError=false;
+let hadError=false,userStopped=false,restarts=0,srBase="";
+const IOS_OTHER_BROWSER=IS_IOS&&/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Line\/|FBAN|FBAV|Instagram|MicroMessenger|WhatsApp/i.test(navigator.userAgent);
+const IOS_BROWSER_HELP="<b>請改用 Safari 開啟：</b>你現在用的是 iPhone 上的 Chrome 或 App 內建瀏覽器，Apple 只允許 Safari 使用語音辨識。請複製網址 <span style=\"user-select:all\">https://artjsl.github.io/zhengyin/</span> 貼到 Safari 開啟。（「只錄音」功能在這裡仍可使用。）";
 const VIEWER_HELP="這個視窗沒有提供麥克風給頁面使用。Claude 手機 app、桌面 app 的側邊預覽、Safari、Firefox 都會這樣。<br>請改用<b>電腦上的 Chrome 或 Edge</b>，在新分頁開啟 <span style=\"user-select:all\">https://claude.ai/artifact/QPDykHWYy9YQupuNSYeNFF</span>。在手機上可以點「用手機錄音機錄一段」分析音高，再用下方的手動輸入做診斷。";
 const DICT_ERR={not_granted:"<b>聽寫沒有被允許：</b>請在這個頁面的 Permissions（權限）選單中開啟「聽寫」，並確認瀏覽器允許 claude.ai 使用麥克風。",
  dismissed:"<b>你關閉了權限詢問。</b>再按一次錄音鍵，然後選擇允許。",
@@ -761,17 +763,29 @@ function startListening(){
     });
   }else if(IN_VIEWER){alertMsg(VIEWER_HELP);return}
   else if(NativeSR){
-    rec=new NativeSR();rec.lang=langCode();rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=false;
-    rec.onresult=ev=>{let fin="",inter="";for(const r of ev.results){if(r.isFinal)fin+=r[0].transcript;else inter+=r[0].transcript}buffer=fin;$("#live").textContent=fin+inter};
-    rec.onerror=ev=>{if(ev.error==="no-speech"||ev.error==="aborted")return;hadError=true;alertMsg(SR_ERR[ev.error]||("<b>辨識錯誤：</b>"+esc(ev.error)))};
-    rec.onend=()=>{stopRecording();finalize()};
-    try{rec.start()}catch(e){alertMsg("<b>辨識無法啟動。</b>請重新整理頁面再試。");return}
+    if(IOS_OTHER_BROWSER){alertMsg(IOS_BROWSER_HELP);return}
+    userStopped=false;restarts=0;srBase="";
+    const begin=()=>{
+      rec=new NativeSR();rec.lang=langCode();rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=true;
+      let sessionFin="";
+      rec.onresult=ev=>{let fin="",inter="";for(const r of ev.results){if(r.isFinal)fin+=r[0].transcript;else inter+=r[0].transcript}
+        sessionFin=fin;buffer=srBase+fin;$("#live").textContent=buffer+inter};
+      rec.onerror=ev=>{if(ev.error==="no-speech"||ev.error==="aborted")return;hadError=true;
+        alertMsg(IS_IOS&&ev.error!=="network"?(IOS_OTHER_BROWSER?IOS_BROWSER_HELP:SR_ERR[ev.error]||SR_ERR["not-allowed"]):(SR_ERR[ev.error]||("<b>辨識錯誤：</b>"+esc(ev.error))))};
+      rec.onend=()=>{
+        srBase+=sessionFin;buffer=srBase;
+        if(listening&&!userStopped&&!hadError&&restarts<20){restarts++;try{begin();return}catch(e){}}
+        stopRecording();finalize();
+      };
+      rec.start();
+    };
+    try{begin()}catch(e){alertMsg("<b>辨識無法啟動。</b>請重新整理頁面再試。");return}
   }else{alertMsg("<b>這個瀏覽器沒有語音辨識功能。</b>請使用電腦或 Android 上的 Chrome／Edge，或用下方的手動輸入。");return}
   setListening(true);startRecording();
-  clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},15000);
+  clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},30000);
 }
 function stopListening(){
-  clearTimeout(stopTimer);
+  clearTimeout(stopTimer);userStopped=true;
   if(dict){dict.stop().then(()=>finalize()).catch(()=>finalize())}
   else if(rec){try{rec.stop()}catch(e){finalize()}}
   stopRecording();
@@ -779,7 +793,7 @@ function stopListening(){
 function finalize(){
   if(finalized)return;finalized=true;setListening(false);
   const heard=buffer.trim();
-  if(hadError&&!heard){$("#live").textContent="";return}
+  if(hadError&&!heard){$("#live").textContent="";stopRecording();return}
   $("#live").textContent=heard?"辨識完成":"沒有聽到聲音，請靠近麥克風再試一次。";
   if(!heard)return;
   const res=diagnose(state.target,heard,state.acc);renderResult(res,heard,false);
@@ -814,6 +828,7 @@ $("#capture").addEventListener("change",e=>{const f=e.target.files[0];if(f){useA
 /* ---------------- 啟動 ---------------- */
 function boot(){
   $("#rec-only").hidden=IN_VIEWER;$("#capture-btn").hidden=!IN_VIEWER;
+  if(IOS_OTHER_BROWSER)alertMsg(IOS_BROWSER_HELP);
   document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.acc===state.acc)));
   const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],c.name);renderCats();renderWeak();showEngine();
   const res=diagnose(c.items[0][0],c.items[0][1]||c.items[0][0],state.acc);renderResult(res,c.items[0][1],true);
