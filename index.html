@@ -273,7 +273,7 @@ table.cmp .m{font-family:var(--f-mono)}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+<script src="vendor/pinyin-pro.js"></script>
 <script>
 (function(){
 "use strict";
@@ -753,48 +753,48 @@ function drawPitch(pts,dur,msg){
 window.addEventListener("resize",()=>drawPitch());
 
 /* ---------------- 手機內建模型（Whisper）---------------- */
-const TF_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5/dist/transformers.min.js";
-const WORKER_SRC=`let asr=null,cur=null,loading=null;
-async function load(model){
-  if(asr&&cur===model)return asr;
-  if(loading&&cur===model)return loading;
-  cur=model;
-  loading=(async()=>{const T=await import("${TF_URL}");T.env.allowLocalModels=false;
-    const files={};
-    asr=await T.pipeline("automatic-speech-recognition",model,{dtype:"q8",device:"wasm",progress_callback:p=>{
-      if(p.status==="progress"&&p.total){files[p.file]=[p.loaded,p.total];let l=0,t=0;for(const k in files){l+=files[k][0];t+=files[k][1]}self.postMessage({type:"progress",loaded:l,total:t})}}});
-    return asr})();
-  try{return await loading}catch(e){asr=null;cur=null;loading=null;throw e}
-}
-self.onmessage=async e=>{const d=e.data;
-  try{const a=await load(d.model);
-    if(d.type==="load"){self.postMessage({type:"ready"});return}
-    self.postMessage({type:"busy"});
-    const out=await a(d.audio,{language:"chinese",task:"transcribe",chunk_length_s:30,stride_length_s:5});
-    self.postMessage({type:"result",id:d.id,text:(out&&out.text)||""});
-  }catch(err){self.postMessage({type:"error",id:d.id,message:String(err&&err.message||err)})}};`;
-let worker=null,whisperReady=false,whisperPending=false,wid=0;const wWait={};
+/* 模型與程式庫都放在本站（GitHub Pages）：whisper-worker.js、asr.js、vendor/、models/ */
+let worker=null,workerAlive=false,mainAsr=null,whisperReady=false,whisperPending=false,wid=0,loadReq=false;const wWait={};
 function modelId(){return $("#model-select").value}
+function onW(d){
+  if(d.type==="alive"){workerAlive=true;queue.length=0}
+  else if(d.type==="stage"){$("#recstate").textContent=d.stage==="lib"?"載入辨識程式…":"準備下載模型…"}
+  else if(d.type==="progress"){const pct=Math.min(99,Math.round(d.loaded/d.total*100));$("#recstate").textContent="模型下載中 "+pct+"%（"+(d.loaded/1048576).toFixed(0)+"／"+(d.total/1048576).toFixed(0)+" MB，只需下載一次）"}
+  else if(d.type==="ready"){whisperReady=true;$("#recstate").textContent="模型已就緒，可以開始錄音";$("#preload").hidden=true}
+  else if(d.type==="busy"){whisperReady=true;$("#live").textContent="辨識中…（手機上約需數秒）";$("#preload").hidden=true}
+  else if(d.type==="result"){const w=wWait[d.id];delete wWait[d.id];w&&w.res(d.text)}
+  else if(d.type==="error"){const w=wWait[d.id];
+    if(w){delete wWait[d.id];w.rej(new Error(d.message))}
+    else{alertMsg("<b>模型載入失敗：</b>"+esc(d.message)+"<br><small>"+esc(navigator.userAgent)+"</small>");$("#recstate").textContent="模型未載入"}}
+}
+/* 主執行緒備援：瀏覽器不支援 module worker 時使用 */
+const mainBridge={postMessage(d){(async()=>{
+  try{if(!mainAsr)mainAsr=await import(new URL("asr.js",location.href).href);
+    await mainAsr.load(d.model,(l,t)=>onW({type:"progress",loaded:l,total:t}),st=>onW({type:"stage",stage:st}));
+    if(d.type==="load"){onW({type:"ready"});return}
+    onW({type:"busy"});await new Promise(r=>setTimeout(r,30));
+    onW({type:"result",id:d.id,text:await mainAsr.run(d.model,d.audio)});
+  }catch(err){onW({type:"error",id:d.id,message:String(err&&err.message||err)})}})()},terminate(){}};
 function getWorker(){
   if(worker)return worker;
-  worker=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:"text/javascript"})),{type:"module"});
-  worker.onmessage=e=>{const d=e.data;
-    if(d.type==="progress"){const pct=Math.min(99,Math.round(d.loaded/d.total*100));$("#recstate").textContent="模型下載中 "+pct+"%（"+(d.loaded/1048576).toFixed(0)+"／"+(d.total/1048576).toFixed(0)+" MB，只需下載一次）";}
-    else if(d.type==="ready"){whisperReady=true;$("#recstate").textContent="模型已就緒";$("#preload").hidden=true}
-    else if(d.type==="busy"){whisperReady=true;$("#live").textContent="辨識中…（手機上約需數秒）";$("#preload").hidden=true}
-    else if(d.type==="result"){const w=wWait[d.id];delete wWait[d.id];w&&w.res(d.text)}
-    else if(d.type==="error"){const w=wWait[d.id];if(w){delete wWait[d.id];w.rej(new Error(d.message))}else{alertMsg("<b>模型下載失敗：</b>"+esc(d.message)+"。請確認網路連線後重新整理再試。");$("#recstate").textContent="模型未載入"}}
-  };
-  worker.onerror=e=>{alertMsg("<b>這個瀏覽器無法執行內建模型</b>（"+esc(e.message||"Worker 錯誤")+"）。請更新 iOS／瀏覽器，或改用 Safari。");};
+  try{
+    const w=new Worker(new URL("whisper-worker.js",location.href).href,{type:"module"});
+    w.onmessage=e=>onW(e.data);
+    w.onerror=e=>{if(!workerAlive){e.preventDefault&&e.preventDefault();worker=mainBridge;replay()}else alertMsg("<b>辨識程式錯誤：</b>"+esc(e.message||"Worker 錯誤"))};
+    worker=w;setTimeout(()=>{if(!workerAlive&&worker===w){try{w.terminate()}catch(x){}worker=mainBridge;replay()}},8000);
+  }catch(e){worker=mainBridge}
   return worker;
 }
-function preloadWhisper(){getWorker().postMessage({type:"load",model:modelId()});if(!whisperReady)$("#recstate").textContent="準備下載模型…"}
+const queue=[];
+function send(msg){const w=getWorker();if(w!==mainBridge&&!workerAlive)queue.push(msg);w.postMessage(msg)}
+function replay(){const q=queue.splice(0);q.forEach(m=>mainBridge.postMessage(m))}
+function preloadWhisper(){loadReq=true;send({type:"load",model:modelId()});if(!whisperReady)$("#recstate").textContent="準備下載模型…"}
 async function transcribe(blob){
   try{
     $("#live").textContent=whisperReady?"辨識中…":"第一次使用要先下載模型，請稍候…";
     const {x}=await decode16k(blob);
     if(x.length<1600){buffer="";hadError=false;finalize();return}
-    const id=++wid;const text=await new Promise((res,rej)=>{wWait[id]={res,rej};getWorker().postMessage({type:"run",id,model:modelId(),audio:x})});
+    const id=++wid;const text=await new Promise((res,rej)=>{wWait[id]={res,rej};send({type:"run",id,model:modelId(),audio:x})});
     buffer=String(text).replace(/\s+/g,"");hadError=false;finalize();
   }catch(e){hadError=true;finalized=false;finalize();alertMsg("<b>辨識失敗：</b>"+esc(e.message||String(e))+"。可以再錄一次，或用手動輸入。")}
 }
@@ -846,7 +846,7 @@ function setListening(on){
 function startListening(){
   buffer="";finalized=false;hadError=false;$("#live").textContent="";alertMsg("");
   if(!dict&&engine==="whisper"){
-    getWorker();if(!whisperReady)preloadWhisper();
+    if(!whisperReady)preloadWhisper();
     whisperPending=true;setListening(true);$("#live").textContent="錄音中…讀完按一下停止";
     startRecording(true).then(()=>{if(!mediaRec||mediaRec.state!=="recording"){whisperPending=false;setListening(false)}});
     clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},30000);
@@ -925,7 +925,7 @@ $("#rec-only").addEventListener("click",()=>{
 $("#play-mine").addEventListener("click",()=>{audio.currentTime=0;audio.play().catch(()=>{})});
 $("#upload").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(engine==="whisper"&&!dict){buffer="";finalized=false;whisperPending=true}useAudio(f);e.target.value=""});
 $("#engine-select").addEventListener("change",e=>{engine=e.target.value;store.set("zyj-engine",engine);syncEngineUI();showEngine()});
-$("#model-select").addEventListener("change",()=>{whisperReady=false;if(worker){worker.terminate();worker=null}syncEngineUI()});
+$("#model-select").addEventListener("change",()=>{whisperReady=false;if(worker&&worker!==mainBridge){worker.terminate();worker=null;workerAlive=false}syncEngineUI()});
 $("#preload").addEventListener("click",preloadWhisper);
 $("#capture").addEventListener("change",e=>{const f=e.target.files[0];if(f){useAudio(f);$("details.manual").open=true}});
 

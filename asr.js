@@ -1,0 +1,49 @@
+// 手機內建語音辨識：transformers.js + Whisper，全部從本站載入
+const BASE = new URL("./", import.meta.url).href;
+let T = null, asr = null, cur = null, loading = null;
+
+async function lib() {
+  if (T) return T;
+  T = await import(BASE + "vendor/transformers.min.js");
+  T.env.allowRemoteModels = false;
+  T.env.allowLocalModels = true;
+  T.env.localModelPath = BASE + "models/";
+  const wasm = T.env.backends.onnx.wasm;
+  wasm.wasmPaths = BASE + "vendor/";
+  wasm.numThreads = 1;
+  wasm.proxy = false;
+  try { if (typeof caches === "undefined") T.env.useBrowserCache = false; else await caches.keys(); }
+  catch (e) { T.env.useBrowserCache = false; }
+  return T;
+}
+
+export async function load(model, onProgress, onStage) {
+  if (asr && cur === model) return asr;
+  if (loading && cur === model) return loading;
+  cur = model; asr = null;
+  loading = (async () => {
+    onStage && onStage("lib");
+    const t = await lib();
+    onStage && onStage("model");
+    const files = {};
+    const p = await t.pipeline("automatic-speech-recognition", model, {
+      dtype: "q8", device: "wasm",
+      progress_callback: (e) => {
+        if (e.status === "progress" && e.total) {
+          files[e.file] = [e.loaded, e.total];
+          let l = 0, tt = 0; for (const k in files) { l += files[k][0]; tt += files[k][1]; }
+          onProgress && onProgress(l, tt);
+        }
+      }
+    });
+    asr = p; return p;
+  })();
+  try { return await loading; }
+  catch (e) { asr = null; cur = null; loading = null; throw e; }
+}
+
+export async function run(model, audio) {
+  const a = await load(model);
+  const out = await a(audio, { language: "chinese", task: "transcribe", chunk_length_s: 30, stride_length_s: 5 });
+  return (out && out.text) || "";
+}
