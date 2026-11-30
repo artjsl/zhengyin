@@ -44,6 +44,11 @@ export async function load(model, onProgress, onStage) {
 
 export async function run(model, audio) {
   const a = await load(model);
-  const out = await a(audio, { language: "chinese", task: "transcribe", chunk_length_s: 30, stride_length_s: 5 });
-  return (out && out.text) || "";
+  const secs = audio.length / 16000;
+  const out = await a(audio, { language: "chinese", task: "transcribe", chunk_length_s: 30, stride_length_s: 5,
+    max_new_tokens: Math.min(220, Math.round(24 + secs * 12)), no_repeat_ngram_size: 5 });
+  let text = (out && out.text) || "";
+  // 移除幻覺造成的重複片段（同一段文字連續出現 3 次以上）
+  text = text.replace(/(.{2,12}?)\1{2,}/g, "$1");
+  return text;
 }
