@@ -674,7 +674,12 @@ async function startRecording(solo){
     mediaRec.start();$("#recstate").textContent="錄音：錄製中";
     if(!listening&&!recOnly)stopRecording();
   }catch(e){$("#recstate").textContent="錄音：無法使用麥克風（"+(e&&e.name||"錯誤")+"）";
-    if(solo){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）";alertMsg(IS_IOS?"<b>無法錄音：</b>請到 iPhone「設定 → Safari → 麥克風」選擇「允許」或「詢問」，然後重新整理這個頁面。":"<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。")}
+    if(solo){recOnly=false;$("#rec-only").textContent="● 只錄音（分析聲調）";$("#live").textContent="";
+      const ua=navigator.userAgent;
+      const app=/CriOS/.test(ua)?"Chrome":/FxiOS/.test(ua)?"Firefox":/EdgiOS/.test(ua)?"Edge":/Line\//.test(ua)?"LINE":null;
+      alertMsg(!IS_IOS?"<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。":
+        app?"<b>無法錄音："+app+" 沒有麥克風權限。</b><br>1. 打開 iPhone「設定」，往下找到「"+app+"」（或「設定 → App → "+app+"」），把「麥克風」打開。<br>2. 回到這裡，把這個分頁關掉再重新打開網址。<br>3. 按錄音鍵時，如果跳出「要允許 artjsl.github.io 使用麥克風嗎？」請選「允許」。":
+        "<b>無法錄音：</b>請到 iPhone「設定 → App → Safari → 麥克風」選擇「允許」或「詢問」，然後關掉這個分頁再重新開啟。")}
     if(!dict&&!NativeSR)alertMsg("<b>無法錄音：</b>瀏覽器沒有允許使用麥克風。請點網址列左邊的鎖頭圖示，把「麥克風」設為允許後重新整理。");}
 }
 function stopRecording(){if(mediaRec&&mediaRec.state==="recording")mediaRec.stop()}
@@ -848,7 +853,7 @@ function startListening(){
   if(!dict&&engine==="whisper"){
     if(!whisperReady)preloadWhisper();
     whisperPending=true;setListening(true);$("#live").textContent="錄音中…讀完按一下停止";
-    startRecording(true).then(()=>{if(!mediaRec||mediaRec.state!=="recording"){whisperPending=false;setListening(false)}});
+    startRecording(true).then(()=>{if(!mediaRec||mediaRec.state!=="recording"){whisperPending=false;setListening(false);if(/錄音中/.test($("#live").textContent))$("#live").textContent=""}});
     clearTimeout(stopTimer);stopTimer=setTimeout(()=>{if(listening)stopListening()},30000);
     return;
   }
