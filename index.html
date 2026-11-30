@@ -43,6 +43,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .hdr-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg.lang button{padding:6px 12px;font-family:var(--f-mono);font-size:13px}
+.seg.script button{padding:6px 12px}
 @media (max-width:520px){.seg button{padding:6px 10px;font-size:13px}}
 .layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
@@ -184,6 +185,10 @@ table.cmp .m{font-family:var(--f-mono)}
         <button id="acc-tw" data-acc="tw" aria-pressed="false" data-en="Taiwan">台式口音</button>
         <button id="acc-en" data-acc="en" aria-pressed="false" data-en="English speakers">英語母語</button>
       </div>
+      <div class="seg script" role="group" aria-label="繁體／简体 Traditional / Simplified">
+        <button id="script-trad" data-script="trad" aria-pressed="true">繁</button>
+        <button id="script-simp" data-script="simp" aria-pressed="false">简</button>
+      </div>
       <div class="seg lang" role="group" aria-label="介面語言 Interface language">
         <button id="lang-zh" data-lang="zh" aria-pressed="true">中文</button>
         <button id="lang-en" data-lang="en" aria-pressed="false">EN</button>
@@ -294,14 +299,34 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 
 /* ---------------- 介面語言 Interface language ---------------- */
 let LANG=(()=>{const v=store.get("zyj-lang",null);if(v==="zh"||v==="en")return v;return /^zh/i.test(navigator.language||"")?"zh":"en"})();
-const L=(zh,en)=>LANG==="en"?en:zh;
-const tr=(o,k)=>LANG==="en"&&o&&o[k+"_en"]!=null?o[k+"_en"]:o[k];
+/* 中文介面文字依 繁／简 設定轉換 */
+const zhS=t=>(typeof SCRIPT!=="undefined"&&SCRIPT==="simp"&&CC&&t)?CC.t2s(t):t;
+const L=(zh,en)=>LANG==="en"?en:zhS(zh);
+const tr=(o,k)=>LANG==="en"&&o&&o[k+"_en"]!=null?o[k+"_en"]:zhS(o[k]);
+/* ---------------- 繁／简 Traditional / Simplified ---------------- */
+const OCC_URL="vendor/opencc-full.js";
+let SCRIPT=(()=>{const v=store.get("zyj-script",null);if(v==="trad"||v==="simp")return v;
+  const nl=(navigator.language||"").toLowerCase();return /^zh-(tw|hk|mo)|hant/.test(nl)?"trad":(/^zh/.test(nl)?"simp":(LANG==="en"?"simp":"trad"))})();
+let CC=null,ccLoading=null;
+function ensureCC(){
+  if(CC)return Promise.resolve(CC);
+  if(ccLoading)return ccLoading;
+  ccLoading=new Promise(res=>{
+    const done=()=>{try{CC={t2s:OpenCC.Converter({from:"tw",to:"cn"}),s2t:OpenCC.Converter({from:"cn",to:"tw"})}}catch(e){CC=null}res(CC)};
+    if(window.OpenCC)return done();
+    const sc=document.createElement("script");sc.src=OCC_URL;sc.async=true;sc.onload=done;sc.onerror=()=>{ccLoading=null;res(null)};document.head.appendChild(sc);
+  });
+  return ccLoading;
+}
+/* 依目前字體轉換要顯示的中文 */
+const disp=t=>{if(!t||!CC)return t;try{return SCRIPT==="simp"?CC.t2s(t):CC.s2t(t)}catch(e){return t}};
 function applyStaticLang(){
   document.documentElement.lang=LANG==="en"?"en":"zh-Hant";
-  document.querySelectorAll("[data-en]").forEach(el=>{if(el.dataset.zh==null)el.dataset.zh=el.textContent;el.textContent=LANG==="en"?el.dataset.en:el.dataset.zh});
-  document.querySelectorAll("[data-en-ph]").forEach(el=>{if(el.dataset.zhPh==null)el.dataset.zhPh=el.getAttribute("placeholder")||"";el.setAttribute("placeholder",LANG==="en"?el.dataset.enPh:el.dataset.zhPh)});
+  document.querySelectorAll("[data-en]").forEach(el=>{if(el.dataset.zh==null)el.dataset.zh=el.textContent;el.textContent=LANG==="en"?el.dataset.en:zhS(el.dataset.zh)});
+  document.querySelectorAll("[data-en-ph]").forEach(el=>{if(el.dataset.zhPh==null)el.dataset.zhPh=el.getAttribute("placeholder")||"";el.setAttribute("placeholder",LANG==="en"?el.dataset.enPh:zhS(el.dataset.zhPh))});
   document.querySelectorAll("[data-en-al]").forEach(el=>{if(el.dataset.zhAl==null)el.dataset.zhAl=el.getAttribute("aria-label")||"";el.setAttribute("aria-label",LANG==="en"?el.dataset.enAl:el.dataset.zhAl)});
   document.querySelectorAll(".seg.lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));
+  document.querySelectorAll(".seg.script button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.script===SCRIPT)));
 }
 
 /* ---------------- 題庫 ---------------- */
@@ -338,7 +363,7 @@ const DRILLS={
  ]
 };
 const accName=a=>({hk:L("港式","Hong Kong (Cantonese)"),tw:L("台式","Taiwanese"),en:L("英語母語","English")})[a]||a;
-const catName=c=>LANG==="en"?(c.en||c.name):c.name;
+const catName=c=>LANG==="en"?(c.en||c.name):zhS(c.name);
 
 /* ---------------- 拼音工具 ---------------- */
 const INI=["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
@@ -578,7 +603,9 @@ function align(A,B){
     else{out.push({t:null,h:B[j-1]});j--}}
   return out.reverse();
 }
+let lastDiag=null;
 function diagnose(target,heardText,acc){
+  lastDiag={target,heardText};target=disp(target);heardText=disp(heardText||"");
   const T=syllables(target),H=syllables(heardText);
   const pairs=align(T,H),errors=[];let ok=0;
   pairs.forEach(p=>{
@@ -666,9 +693,10 @@ function renderCats(){
   const cats=DRILLS[state.acc];
   $("#drill-title").textContent=L(accName(state.acc)+"常見難點","Common problems for "+accName(state.acc)+" speakers");
   $("#cats").innerHTML=cats.map((c,ci)=>`<div class="cat"><h3>${esc(catName(c))}<small>${c.items.length}</small></h3><div class="items">${
-    c.items.map((it,ii)=>`<button data-c="${ci}" data-i="${ii}" aria-current="${ci===state.cat&&ii===state.item}">${esc(it[0])}</button>`).join("")}</div></div>`).join("");
+    c.items.map((it,ii)=>`<button data-c="${ci}" data-i="${ii}" aria-current="${ci===state.cat&&ii===state.item}">${esc(disp(it[0]))}</button>`).join("")}</div></div>`).join("");
 }
 function setTarget(text,trap,catName){
+  text=disp(text);trap=disp(trap);
   state.target=text;state.trap=trap||"";state.catName=catName||L("自訂句子","Your own sentence");
   $("#cat-name").textContent=state.catName;
   const parts=[];const syl=syllables(text);let k=0;
@@ -686,7 +714,7 @@ function renderResult(res,heard,isSample,noStats){
   lastResult=res;lastRender={res,heard,isSample};
   $("#sample-tag").hidden=!isSample;
   $("#score").textContent=res.T.length?res.score+L(" 分"," / 100"):"—";
-  $("#heard").innerHTML=heard?`${L("系統聽到：","Heard: ")}<b>${esc(heard)}</b>`:L("沒有聽到清楚的中文，請靠近麥克風再試一次。","No clear Chinese was heard. Move closer to the microphone and try again.");
+  $("#heard").innerHTML=heard?`${L("系統聽到：","Heard: ")}<b>${esc(disp(heard))}</b>`:L("沒有聽到清楚的中文，請靠近麥克風再試一次。","No clear Chinese was heard. Move closer to the microphone and try again.");
   $("#align").innerHTML=res.pairs.filter(p=>p.t).map(p=>{
     const h=p.h?`${esc(p.h.ch)} ${esc(pm(p.h))}`:L("沒聽到","missed");
     return `<div class="al ${p.state}"><div class="p">${esc(pm(p.t))}</div><div class="c">${esc(p.t.ch)}</div><div class="h">${p.state==="ok"?"✓":h}</div></div>`;
@@ -1103,6 +1131,14 @@ document.querySelectorAll(".seg.acc button").forEach(b=>b.addEventListener("clic
 document.querySelectorAll(".seg.lang button").forEach(b=>b.addEventListener("click",()=>{
   LANG=b.dataset.lang;store.set("zyj-lang",LANG);refreshLang();
 }));
+document.querySelectorAll(".seg.script button").forEach(b=>b.addEventListener("click",()=>{
+  SCRIPT=b.dataset.script;store.set("zyj-script",SCRIPT);applyStaticLang();ensureCC().then(refreshScript);
+}));
+function refreshScript(){
+  refreshLang();
+  if(lastRender&&lastDiag){const r=diagnose(lastDiag.target,lastDiag.heardText,state.acc);renderResult(r,lastRender.heard,lastRender.isSample,true)}
+  drawPitch();
+}
 function refreshLang(){
   applyStaticLang();renderCats();renderWeak();showEngine();syncEngineUI();
   if(state.cat>=0){const c=DRILLS[state.acc][state.cat];if(c)state.catName=catName(c)}
@@ -1150,6 +1186,7 @@ function boot(){
   const c=DRILLS[state.acc][0];setTarget(c.items[0][0],c.items[0][1],catName(c));renderCats();renderWeak();showEngine();
   const res=diagnose(c.items[0][0],c.items[0][1]||c.items[0][0],state.acc);renderResult(res,c.items[0][1]||c.items[0][0],true);
   drawPitch(null,0);
+  ensureCC().then(c=>{if(c)refreshScript()});
 }
 if(window.pinyinPro)boot();else window.addEventListener("load",boot);
 (async()=>{
