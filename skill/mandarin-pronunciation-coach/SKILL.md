@@ -1,21 +1,24 @@
 ---
 name: mandarin-pronunciation-coach
-description: 普通話標準發音訓練與診斷 — Mandarin Chinese pronunciation coach and diagnosis for Hong Kong (Cantonese), Taiwanese, and English-speaking learners (US, UK, South Africa, Australia, Canada…). Finds wrong initials, finals and tones, draws "what you said vs target" mouth diagrams and correct articulation diagrams, explains why, and gives drills — in Chinese or English. Use whenever someone mentions Mandarin / 普通話 / 國語 / Chinese pronunciation, tones, pinyin sounds (zh ch sh, j q x, ü, c, q, x, r, n/l, -n/-ng, aspiration b/p), a Hong Kong, Taiwanese or English/American/British accent in Chinese, says "I say A but it sounds like B" / 「我把 A 讀成 B」, pastes a speech-recognition result to check, or asks for Chinese pronunciation practice, even if they never say "diagnose".
+description: 普通話標準發音訓練與診斷 — Mandarin Chinese pronunciation coach and diagnosis for Hong Kong (Cantonese), Taiwanese, English-speaking (US, UK, South Africa…), Spanish-speaking, Japanese and Korean learners. Reports in Chinese, English, Español, 日本語 or 한국어. Finds wrong initials, finals and tones, draws "what you said vs target" mouth diagrams and correct articulation diagrams, explains why, and gives drills. Use whenever someone mentions Mandarin / 普通話 / 國語 / Chinese pronunciation, tones, pinyin sounds (zh ch sh, j q x, ü, c, q, x, r, n/l, -n/-ng, aspiration b/p), a Hong Kong, Taiwanese, English, Spanish, Japanese or Korean accent in Chinese (中国語の発音 / 중국어 발음 / pronunciación del chino), says "I say A but it sounds like B" / 「我把 A 讀成 B」, pastes a speech-recognition result to check, or asks for Chinese pronunciation practice, even if they never say "diagnose".
 ---
 
 # 普通話標準發音訓練與診斷
 
-幫助三類學習者把普通話／國語說得更標準：母語為粵語（港式）、閩南語／台灣國語（台式），以及英語母語者（美國、英國、南非、澳洲、加拿大等學中文的外國人）。核心做法是比對「應該讀的音」和「實際讀出來（或被聽成）的音」，逐音節找出錯在聲母、韻母還是聲調，然後用圖說明舌頭、嘴唇、軟顎應該在哪裡。
+幫助六類學習者把普通話／國語說得更標準：母語為粵語（港式）、閩南語／台灣國語（台式）、英語（美、英、南非、澳、加等）、西班牙語、日語、韓語的人。核心做法是比對「應該讀的音」和「實際讀出來（或被聽成）的音」，逐音節找出錯在聲母、韻母還是聲調，然後用圖說明舌頭、嘴唇、軟顎應該在哪裡。
 
-**回答語言與字體**：使用者用英文提問就用英文回答，並加上 `--lang en` 產生英文報告與英文圖示標籤；用中文提問就用中文。中文部分跟隨使用者的書寫習慣（繁體或簡體）：腳本會照你給的字顯示，所以簡體使用者就用簡體字傳入 `--target`／`--heard`。對外國學習者，每個中文字都附上拼音，必要時加英文意思。說明要具體、口語，像一位耐心的正音老師。
+**回答語言與字體**：用使用者提問的語言回答，並用 `--lang` 產生同語言的報告與圖示標籤：中文 `zh`、英文 `en`、西班牙文 `es`、日文 `ja`、韓文 `ko`。中文部分跟隨使用者的書寫習慣（繁體或簡體）：腳本會照你給的字顯示，所以簡體使用者就用簡體字傳入 `--target`／`--heard`。對外國學習者，每個中文字都附上拼音，必要時加英文意思。說明要具體、口語，像一位耐心的正音老師。
 
 ## 1. 先釐清三件事
 
 1. **口音類型**：港式（`hk`）、台式（`tw`）或英語母語者（`en`）。使用者沒說時，從線索判斷：
    - 提到香港、粵語、廣東話 → `hk`
    - 台灣、台語、閩南語 → `tw`
-   - 用英文提問、自稱 American / British / South African / Australian 等，或是外國學生 → `en`
-   真的無法判斷時，中文提問用 `hk`，英文提問用 `en`，並在回答中說明可以切換。
+   - 用英文提問、自稱 American / British / South African / Australian 等 → `en`
+   - 用西班牙文提問、來自西班牙或拉丁美洲 → `es`
+   - 用日文提問、日本人 → `ja`
+   - 用韓文提問、韓國人 → `ko`
+   使用者的提問語言不一定等於母語（例如韓國人用英文問），有線索就以母語為準；真的無法判斷時，依提問語言選擇（中文問用 `hk`），並在回答中說明可以切換。
 2. **目標讀音**：使用者想說的字詞或句子。
 3. **實際讀音**：可能來自：
    - 語音辨識結果（使用者貼上「系統聽成 XXX」）
@@ -35,6 +38,11 @@ python scripts/diagnose.py --accent hk --target 詩人 --heard 私人 --out 診�
 
 # 英語母語者、英文報告（English learner, English report）
 python scripts/diagnose.py --accent en --lang en --target 西瓜 --heard 诗瓜 --out report.html --json
+
+# 西班牙語／日語／韓語母語者，報告用各自的語言
+python scripts/diagnose.py --accent es --lang es --target 字 --heard 四 --out informe.html --json
+python scripts/diagnose.py --accent ja --lang ja --target 四 --heard 系 --out レポート.html --json
+python scripts/diagnose.py --accent ko --lang ko --target 發 --heard 趴 --out 보고서.html --json
 
 # 沒有 pypinyin 或遇到多音字時，自己提供數字標調拼音（空白分隔，輕聲用 0）
 python scripts/diagnose.py --accent tw --target 朋友 --target-py "peng2 you0" --heard 盆友 --heard-py "pen2 you0" --json
@@ -78,7 +86,12 @@ python scripts/diagnose.py --lang en --chart ini:x --vs ini:sh --out x-vs-sh.svg
 使用者想練習、要題目、或問「我是香港人，最該練什麼？」時：
 
 - 依口音從 `references/drills.md` 選一個主題，給 5 個最小對比詞，每個附拼音和常見誤讀。先易後難：單字 → 雙字詞 → 繞口令或句子。
-- 英語母語者先從**四聲**和**送氣**開始，這兩項影響聽懂度最大；用英文說明時，拿英文單字對照（b 像 spy 的 p、c 像 cats 的 ts）。
+- 外國學習者（en／es／ja／ko）都先從**四聲**開始，聲調對聽懂度影響最大；接著練各母語最典型的問題（見 `references/accent-patterns.md`）。
+- 說明發音時，用學習者母語裡的音做類比，腳本的說明已經依語言調整好：
+  - 英文：b 像 spy 的 p
+  - 西班牙文：b 像 papá 的 p，h 像 jamón 的 j
+  - 日文：-n／-ng 對應「案内／案外」的ん
+  - 韓文：b d g 像 ㅃ ㄸ ㄲ，p t k 像 ㅍ ㅌ ㅋ
 - 每個主題附一張正確發音位置圖（`--chart`），讓使用者對照。
 - 請使用者讀完後回報辨識結果或自己的感覺，再用第 2 節診斷。
 
