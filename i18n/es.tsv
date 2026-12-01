@@ -1,0 +1,335 @@
+0	Hong Kong (cantonés)
+1	Taiwán
+2	inglés
+3	español
+4	japonés
+5	coreano
+6	corto
+7	sin inicial
+8	Corte de la boca y la lengua
+9	el aire sale por los lados de la lengua
+10	el aire sale por la nariz
+11	Escala tonal de cinco niveles
+12	Problemas frecuentes de hablantes de {a}
+13	Tu propia frase
+14	Suele oírse como:
+15	Lee en voz alta las palabras de arriba. Se revisará cada sílaba.
+16	Se oyó:
+17	No se oyó chino con claridad. Acércate al micrófono e inténtalo de nuevo.
+18	no se oyó
+19	✓ Todas las sílabas se reconocieron bien. ¡Muy bien! Prueba la siguiente palabra o una frase completa.
+20	Típico de hablantes de {a}
+21	TONO
+22	{a} pronunciado como {b}
+23	Lo más común en hablantes de {a}
+24	Comparación (escala de 5 niveles)
+25	Tú
+26	Correcto
+27	Curva del tono correcto
+28	: valor tonal
+29	Práctica:
+30	OMITIDA
+31	No se oyó «{c}»
+32	Posición correcta (inicial
+33	Final
+34	Quizá fue demasiado suave, rápido o se unió a la sílaba siguiente. Di cada carácter por separado y despacio.
+35	Inicial {t} pronunciada como {h}
+36	Final {t} pronunciada como {h}
+37	Practica la inicial de «{c}» sola y despacio, y compara con el diagrama de posición: {p}.
+38	Practica la final de «{c}» sola y despacio, y compara con el diagrama de posición: {p}.
+39	INICIAL
+40	FINAL
+41	Lo que dijiste vs. lo correcto
+42	Comparación: {h} vs. {t}
+43	Lo que dijiste
+44	Posición correcta:
+45	Posición correcta de {t}
+46	● Punto verde =
+47	Carácter / pinyin
+48	Inicial
+49	Final
+50	Punto de articulación
+51	Modo de articulación
+52	Cómo se dice:
+53	▶ Escuchar lo correcto:
+54	▶ Escuchar lo que dijiste:
+55	Errores de tono
+56	Sílabas omitidas
+57	Otras iniciales
+58	Otras finales
+59	Aquí aparecerán tus estadísticas después de practicar
+60	Grabación: en esta vista previa el micrófono solo lo usa el dictado (usa la grabadora del móvil o el sitio web completo)
+61	Grabación: el móvil no puede grabar y reconocer a la vez. Usa «Solo grabar».
+62	Grabación: este navegador no lo admite
+63	<b>Este navegador no puede grabar audio.</b> Actualiza el sistema o usa Safari / Chrome.
+64	Grabando…
+65	Grabación: micrófono no disponible (
+66	<b>No se puede grabar: {app} no tiene permiso de micrófono.</b><br>1. Abre Ajustes del iPhone, busca «{app}» (o Ajustes → Apps → {app}) y activa Micrófono.<br>2. Vuelve aquí, cierra esta pestaña y abre de nuevo la dirección.<br>3. Cuando pregunte «¿Permitir que artjsl.github.io use el micrófono?», toca Permitir.
+67	<b>No se puede grabar:</b> ve a Ajustes del iPhone → Apps → Safari → Micrófono, elige Permitir o Preguntar, y luego cierra y vuelve a abrir esta pestaña.
+68	<b>No se puede grabar:</b> el navegador bloqueó el micrófono. Haz clic en el candado a la izquierda de la barra de direcciones, permite el micrófono y recarga.
+69	● Solo grabar (análisis de tonos)
+70	Grabación guardada:
+71	No se pudo analizar el tono de esta grabación.
+72	Cuando grabes, aquí aparecerá tu curva de tono junto al tono correcto de cada sílaba.
+73	No se detectó suficiente voz. Habla un poco más fuerte e inténtalo otra vez.
+74	Cargando el reconocedor…
+75	Preparando la descarga del modelo…
+76	Descargando el modelo
+77	 MB, solo una vez)
+78	Modelo listo. Ya puedes grabar.
+79	Reconociendo… (unos segundos en el móvil)
+80	<b>No se pudo cargar el modelo:</b>
+81	Modelo no cargado
+82	<b>Error del reconocedor:</b>
+83	Reconociendo…
+84	Primer uso: descargando el modelo, espera un momento…
+85	<b>Falló el reconocimiento:</b>
+86	. Graba otra vez o escribe el texto a mano.
+87	Reconocimiento de voz del navegador (no disponible aquí)
+88	Dictado de Claude
+89	Modelo en el dispositivo (Whisper)
+90	Esta ventana no tiene micrófono
+91	Reconocimiento de voz del navegador (
+92	Ninguno (escribe a mano)
+93	<b>Abre esta página en Safari:</b> estás usando Chrome o un navegador integrado en una app en el iPhone, y Apple solo permite el reconocimiento de voz en Safari. Copia <span style="user-select:all">https://artjsl.github.io/zhengyin/</span> en Safari, o cambia el reconocedor a «Modelo en el dispositivo».
+94	Esta ventana no da micrófono a la página (pasa en la app móvil de Claude, la vista lateral del escritorio, Safari y Firefox).<br>Usa el sitio completo <span style="user-select:all">https://artjsl.github.io/zhengyin/</span>, o abre esta página en una pestaña nueva de Chrome / Edge en un ordenador.
+95	Reconocedor:
+96	Detener y diagnosticar
+97	Empezar a grabar
+98	Escuchando… toca otra vez al terminar
+99	Toca para empezar y otra vez al terminar
+100	Grabando… toca otra vez al terminar
+101	<b>El dictado no admite aquí la configuración de chino.</b> Se cambió al idioma predeterminado del navegador. Vuelve a pulsar grabar.
+102	<b>Error de reconocimiento:</b>
+103	<b>No se pudo iniciar el reconocimiento.</b> Recarga la página e inténtalo de nuevo.
+104	<b>Este navegador no tiene reconocimiento de voz.</b> Usa Chrome / Edge en un ordenador o Android, o escribe a mano abajo.
+105	Procesando…
+106	Listo
+107	No se oyó ninguna voz. Acércate al micrófono e inténtalo de nuevo.
+108	■ Detener grabación
+109	Leyendo «{f}»…
+110	<b>No se puede leer «{f}».</b> Este navegador no admite el formato de audio{e}.
+111	Los archivos .qta de Notas de Voz del iPhone no se abren en el navegador. Cambia Notas de Voz a .m4a (Ajustes → Apps → Notas de Voz → Calidad de audio → Comprimido) y vuelve a subirlo.
+112	Usa mp3, m4a, wav o webm, o graba aquí con el botón rojo.
+113	Archivo cargado (aquí solo es posible analizar los tonos)
+114	Grabación: lista
+115	Dictado: iniciando (pide permiso la primera vez)
+116	Dictado: escuchando
+117	Dictado: en espera
+118	Espejo del Mandarín
+119	Diagnóstico de pronunciación del mandarín · grabación, reconocimiento de voz, diagramas articulatorios
+120	Mi lengua materna
+121	Elige tu lengua materna
+122	Cantonés (Hong Kong)
+123	Mandarín de Taiwán / hokkien
+124	Ejercicios
+125	Escribe chino para practicar
+126	Practicar
+127	Mis errores frecuentes
+128	Tarjeta de práctica
+129	▶ Audio modelo
+130	▶ Mi grabación
+131	Grabar con la grabadora del móvil
+132	Analizar un archivo de audio
+133	Reconocedor
+134	Reconocimiento de voz del navegador
+135	Modelo en el dispositivo (Whisper, cualquier navegador)
+136	Tamaño del modelo
+137	Modelo estándar (~80 MB)
+138	Modelo rápido (~40 MB, menos preciso)
+139	Descargar el modelo ahora
+140	¿Sin micrófono? Escribe lo que se oyó para probar el diagnóstico
+141	p. ej. 私人
+142	Diagnosticar
+143	Diagnóstico
+144	EJEMPLO
+145	Curva de tono
+146	Comparación de tonos
+147	Se analiza después de grabar
+148	Tu tono
+149	Forma del tono correcto (ajustada a tu registro de voz)
+150	Análisis de errores
+151	Rojo discontinuo = lo que dijiste · Verde continuo = lo correcto
+152	El reconocimiento de voz tiende a adivinar palabras comunes, así que un acento leve puede «corregirse» sin avisar y no detectarse. Los pares mínimos de los ejercicios (p. ej. 詩人 / 私人) dan los resultados más fiables. La gráfica de tono es una estimación automática.
+153	Ambos labios
+154	Oclusiva no aspirada
+155	Cierra los labios y ábrelos suavemente, sin soltar aire. Suena como la p española de «papá», no como una b.
+156	Oclusiva aspirada
+157	Cierra los labios y ábrelos con un fuerte soplo de aire, como la p del inglés «pie». Pon un pañuelo delante de la boca: debe moverse.
+158	Nasal
+159	Cierra los labios y deja salir el aire por la nariz, como la m española.
+160	Dientes superiores + labio inferior
+161	Fricativa
+162	Apoya los dientes superiores en el labio inferior y sopla, como la f española. No redondees los labios.
+163	Punta de la lengua + alvéolos
+164	Punta de la lengua en los alvéolos, suelta sin soplo de aire, como la t española de «tú».
+165	Punta de la lengua en los alvéolos, suelta con un fuerte soplo de aire. El pañuelo debe moverse.
+166	Punta de la lengua en los alvéolos, velo del paladar bajado para que el aire salga por la nariz.
+167	Lateral
+168	Punta de la lengua en los alvéolos y el aire sale por los lados, como la l española.
+169	Dorso de la lengua + velo del paladar
+170	Sube la parte de atrás de la lengua contra el velo del paladar y suelta sin soplo, como la c española de «casa».
+171	Parte de atrás de la lengua contra el velo del paladar, suelta con un fuerte soplo de aire.
+172	Acerca la parte de atrás de la lengua al velo del paladar y deja pasar el aire. Es muy parecida a la j española de «jamón», pero un poco más suave.
+173	Parte delantera de la lengua + paladar duro
+174	Africada no aspirada
+175	Punta de la lengua abajo, detrás de los dientes inferiores; la parte delantera de la lengua contra el paladar duro y labios estirados. Sin soplo. No es la j española (que es como la h china).
+176	Africada aspirada
+177	Misma posición que j (punta abajo, lengua delantera arriba) con un fuerte soplo de aire. Parecida a «ch» pero con la punta de la lengua abajo.
+178	Punta de la lengua abajo detrás de los dientes inferiores, lengua delantera cerca del paladar duro, labios estirados. Entre s y sh. No es la x de «taxi».
+179	Punta de la lengua curvada hacia arriba + parte delantera del paladar duro
+180	Curva la punta de la lengua hacia arriba y atrás, tocando justo detrás de los alvéolos, y suelta sin soplo de aire.
+181	Curva la punta de la lengua hacia arriba detrás de los alvéolos y suelta con un fuerte soplo, como una «ch» con la lengua más atrás.
+182	Curva la punta de la lengua hacia el paladar sin tocarlo y sopla. Es como «sh» (shhh, pedir silencio) con la lengua más atrás y sin redondear los labios.
+183	Fricativa sonora
+184	Misma posición que sh, pero con la voz encendida. No es la r vibrante del español.
+185	Punta de la lengua + detrás de los dientes superiores
+186	Lengua plana, punta detrás de los dientes superiores: una «ds» corta, sin soplo de aire.
+187	La c del pinyin NO es k ni s: es «ts» (como en «tsunami») con un fuerte soplo de aire.
+188	Lengua plana detrás de los dientes superiores, como la s española.
+189	(sin inicial)
+190	Empieza con la vocal
+191	Sin consonante inicial: empieza directamente con la vocal.
+192	Final: punta de la lengua + alvéolos
+193	Nasal anterior -n
+194	Después de la vocal, cierra con la punta de la lengua en los alvéolos y deja salir el aire por la nariz. Termina con la lengua adelante.
+195	Final: dorso de la lengua + velo del paladar
+196	Nasal posterior -ng
+197	Después de la vocal, sube la parte de atrás de la lengua al velo (como la n de «tengo»), deja la punta abajo y la boca un poco abierta.
+198	Parte delantera de la lengua elevada
+199	Vocal anterior alta i (labios estirados)
+200	Como la i española, con los labios estirados.
+201	Parte delantera de la lengua elevada + labios redondeados
+202	Vocal anterior alta redondeada ü
+203	Di «i», no muevas la lengua y redondea y adelanta los labios como para silbar. No es «u».
+204	Parte de atrás de la lengua elevada + labios redondeados
+205	Vocal posterior alta u
+206	Como la u española, con los labios bien redondeados.
+207	Parte de atrás de la lengua a media altura + labios redondeados
+208	Vocal posterior o
+209	Lengua hacia atrás, labios un poco redondeados, cerca de la o española.
+210	Parte de atrás de la lengua a media altura, labios estirados
+211	Vocal posterior no redondeada e
+212	No es la e española: es una vocal más atrás, entre «e» y «o» sin redondear los labios, parecida a decir «eh» con la lengua retraída.
+213	Lengua lo más baja posible
+214	Vocal baja a
+215	Abre bien la boca, como la a española.
+216	Punta de la lengua curvada
+217	Vocal retrofleja er
+218	Di una vocal neutra y curva la punta de la lengua hacia arriba, como la «er» del inglés americano.
+219	-i zumbante después de z c s
+220	Después de z, c, s la letra i NO es «i»: mantén la lengua en la posición de z/c/s y alarga un zumbido, como una «s» o «ds» sonora.
+221	Punta de la lengua curvada hacia arriba
+222	-i retrofleja después de zh ch sh r
+223	Después de zh, ch, sh, r la letra i NO es «i»: mantén la lengua curvada y pon voz.
+224	Retroflejas zh ch sh
+225	n y l
+226	Nasales finales -n / -ng
+227	ü redondeada
+228	r retrofleja
+229	h(u) y f
+230	Tonos
+231	Frases
+232	Nasal posterior -ing / -eng
+233	f y h
+234	r y l
+235	Los cuatro tonos
+236	Aspiración b/p d/t g/k
+237	j q x
+238	zh ch sh r
+239	Trampas del pinyin c z q x
+240	La h del mandarín
+241	sh, x y s
+242	zh ch y j q
+243	Trampas del pinyin z c q x
+244	zh ch sh y j q x
+245	z c s y j q x
+246	f y p
+247	z c s
+248	Retroflejas zh/ch/sh dichas como z/c/s planas
+249	Pon la punta de la lengua detrás de los dientes superiores para s y deslízala hacia atrás y arriba, pasando los alvéolos: eso es sh. Alterna 四 sì y 是 shì, 三 sān y 山 shān.
+250	z/c/s planas curvadas de más como zh/ch/sh
+251	En z, c, s la lengua queda plana detrás de los dientes superiores. Practica 自 zì, 此 cǐ, 私 sī tocando los dientes con la punta.
+252	n nasal dicha como l
+253	Tápate la nariz e intenta decir n: si el sonido se bloquea, el aire va correctamente por la nariz. Practica 牛奶 niúnǎi y 女 nǚ.
+254	l dicha como n nasal
+255	En la l el velo del paladar está subido, así que debe sonar igual con la nariz tapada. Practica 藍 lán y 旅 lǚ.
+256	Nasal posterior -ng dicha como -n anterior
+257	No toques los alvéolos con la punta; sube la parte de atrás de la lengua, como en «tengo». Compara 金 jīn y 京 jīng.
+258	Nasal anterior -n dicha como -ng posterior
+259	Cierra con la punta de la lengua en los alvéolos y la boca casi cerrada. Compara 飯 fàn y 放 fàng.
+260	ü dicha como i (labios sin redondear)
+261	Mantén una «i» larga, no muevas la lengua y redondea los labios hacia delante: eso es ü. Practica 義 yì → 譽 yù.
+262	r retrofleja dicha como y
+263	Di sh, mantén la lengua curvada y pon voz: eso es r. Practica sh → r → 熱 rè.
+264	r retrofleja dicha como l
+265	La l toca los alvéolos; para la r curva la punta más atrás sin tocar y sigue sonando, sin vibrar como la r española. Compara 路口 lù y 入口 rù.
+266	h(u) dicha como f
+267	La h sale de la parte de atrás de la lengua; los dientes nunca tocan el labio. Luego redondea los labios para u. Compara 花 huā y 發 fā.
+268	f dicha como h(u)
+269	Apoya los dientes superiores en el labio inferior para la f y no redondees los labios. Revísalo en un espejo diciendo 飛 fēi.
+270	Confusión de aspiración (b/p, d/t, g/k)
+271	El mandarín distingue con soplo y sin soplo, no sonoro y sordo. La b china es como la p española (sin aire); la p china lleva un soplo fuerte. Pon un pañuelo delante: no se mueve con b d g y se mueve con p t k. Compara 爸 bà y 怕 pà.
+272	j q x dichas como zh ch sh
+273	En j q x la punta de la lengua queda ABAJO detrás de los dientes inferiores y sube la parte delantera, con la boca en sonrisa. Compara 西 xī y 詩 shī.
+274	zh ch sh dichas como j q x
+275	En zh ch sh la punta de la lengua se curva HACIA ARRIBA y atrás; no descansa detrás de los dientes inferiores. Compara 知 zhī y 雞 jī.
+276	c del pinyin leída como k
+277	La c del pinyin es «ts», nunca k (aunque vaya antes de a, o, u). Compara 草 cǎo (tsao) y 考 kǎo.
+278	c del pinyin leída como s
+279	La c empieza con una t: «ts» con soplo de aire. No es la c española de «cine». Compara 次 cì y 四 sì.
+280	q del pinyin leída como k
+281	La q del pinyin es un sonido parecido a «ch» con la punta de la lengua detrás de los dientes inferiores, más un soplo de aire. No es la «qu» de «queso».
+282	x del pinyin leída como s
+283	En la x la parte delantera de la lengua sube hacia el paladar duro con la punta abajo; suena más suave que s. No es la x de «taxi». Compara 西 xī y 思 sī.
+284	z del pinyin leída como j
+285	La z es «ds» con la punta detrás de los dientes superiores. Practica 字 zì.
+286	h demasiado débil, se oye como sin consonante
+287	La h del mandarín es una fricción clara atrás en la boca, como una j española suave. Compara 好 hǎo y 襖 ǎo.
+288	z del pinyin leída como s
+289	La z del pinyin es «ds»: apoya la punta detrás de los dientes superiores y suelta. No es la s (ni la z) del español de América. Compara 字 zì y 四 sì.
+290	z c s antes de i dichas como j q x
+291	En zi, ci, si mantén la punta plana detrás de los dientes superiores y no estires los labios como en 西. Compara 四 sì y 系 xì, 字 zì y 記 jì.
+292	f dicha como p / b
+293	La f no se hace con los dos labios: apoya los dientes superiores en el labio inferior sin cerrar los labios y deja salir el aire. Compara 發 fā y 趴 pā.
+294	l dicha como r
+295	En la l apoya la punta firmemente en los alvéolos y deja salir el sonido por los lados; no curves la punta hacia atrás. Compara 路 lù y 入 rù.
+296	ü dicha como u
+297	La ü no es «u»: deja la lengua en la posición de «i» y solo redondea los labios. La u de ju, qu, xu y yu siempre es ü. Compara 綠 lǜ y 路 lù.
+298	tono neutro
+299	1.er tono (alto y plano)
+300	2.º tono (ascendente)
+301	3.er tono (descendente-ascendente)
+302	4.º tono (descendente)
+303	El 1.er tono se mantiene alto y plano, como cantar una nota alta «laaa». No lo dejes caer al final.
+304	El 2.º tono sube de medio a alto, como un «¿eh?» de sorpresa.
+305	El 3.er tono baja mucho y luego sube un poco. Delante de otro 3.er tono se convierte en 2.º tono (你好 se dice ní hǎo).
+306	El 4.º tono cae rápido de alto a bajo, como un «¡no!» firme.
+307	El tono neutro es corto y ligero. No le des un tono completo.
+308	<b>Dictado no permitido:</b> activa el Dictado en el menú Permisos de esta página y permite que claude.ai use el micrófono.
+309	<b>Cerraste el aviso de permisos.</b> Pulsa grabar otra vez y elige Permitir.
+310	<b>El dictado está ocupado</b> (quizá otro dictado de Claude usa el micrófono). Inténtalo en unos segundos.
+311	<b>Error del micrófono o del servicio de voz:</b> comprueba que el micrófono esté conectado y no lo use otra app (p. ej. una videollamada).
+312	<b>Haz clic directamente en el botón de grabar</b> e inténtalo de nuevo.
+313	<b>El dictado no está disponible para esta cuenta o idioma.</b> Usa el sitio completo o escribe a mano.
+314	<b>Micrófono o reconocimiento de voz bloqueado:</b> permite el micrófono en Ajustes del iPhone → Safari → Micrófono y activa Ajustes → General → Teclado → Activar Dictado; luego recarga. Usa Safari, no un navegador integrado en una app.
+315	<b>Micrófono bloqueado:</b> haz clic en el candado de la barra de direcciones, permite el micrófono y recarga.
+316	<b>El reconocimiento de voz está desactivado:</b> activa Ajustes → General → Teclado → Activar Dictado y usa Safari.
+317	<b>Este navegador no permite el reconocimiento de voz.</b> Usa Chrome o Edge.
+318	<b>No se encontró micrófono, o lo está usando otra app.</b>
+319	<b>El reconocimiento de voz necesita internet:</b> Chrome envía el audio a un servicio en línea. Revisa tu conexión.
+320	<b>Este navegador no admite reconocimiento de chino.</b> Usa Chrome.
+321	El inglés usa la entonación para las emociones, pero en mandarín el tono cambia la palabra: mā 媽 (madre), má 麻 (cáñamo), mǎ 馬 (caballo), mà 罵 (regañar).
+322	El español usa la entonación para preguntas y emociones, pero en mandarín el tono cambia la palabra: mā 媽 (madre), má 麻 (cáñamo), mǎ 馬 (caballo) y mà 罵 (regañar) son cuatro palabras distintas. Cuidado también con el acento español: alarga y sube la sílaba, y puede borrar el tono.
+323	El acento tonal japonés solo tiene alto y bajo y se aplica a palabras enteras; en mandarín cada sílaba tiene su propio tono, que sube, baja o desciende y asciende. Haz que el 2.º tono suba del todo y mantén bajo el 3.º.
+324	El coreano de Seúl no tiene tonos léxicos y usa la entonación para la frase, pero en mandarín el tono cambia la palabra: mā 媽, má 麻, mǎ 馬, mà 罵. Evita subir el tono por costumbre al final de la frase.
+325	cavidad nasal
+326	alvéolos
+327	paladar duro
+328	velo
+329	punta
+330	lámina
+331	dorso
+332	faringe
+333	labio sup.
+334	labio inf.
