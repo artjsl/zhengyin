@@ -1,0 +1,8 @@
+// Cloudflare Workers（靜態網站）設定：發布 cf-build.sh 產生的 dist/ 資料夾
+{
+  "name": "zhengyin",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
