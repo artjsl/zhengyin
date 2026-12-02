@@ -1,12 +1,12 @@
-// 手機內建語音辨識：transformers.js + Whisper，全部從本站載入
+// 手機內建語音辨識：transformers.js + Whisper
+// 程式庫與 WebAssembly 從本站載入；模型檔先從 Hugging Face 下載（公開的開源模型），
+// 失敗時改用本站 models/（GitHub Pages 版才有，Cloudflare Pages 單檔上限 25 MiB 放不下）。
 const BASE = new URL("./", import.meta.url).href;
 let T = null, asr = null, cur = null, loading = null;
 
 async function lib() {
   if (T) return T;
   T = await import(BASE + "vendor/transformers.min.js");
-  T.env.allowRemoteModels = false;
-  T.env.allowLocalModels = true;
   T.env.localModelPath = BASE + "models/";
   const wasm = T.env.backends.onnx.wasm;
   wasm.wasmPaths = BASE + "vendor/";
@@ -25,17 +25,27 @@ export async function load(model, onProgress, onStage) {
     onStage && onStage("lib");
     const t = await lib();
     onStage && onStage("model");
-    const files = {};
-    const p = await t.pipeline("automatic-speech-recognition", model, {
-      dtype: "q8", device: "wasm",
-      progress_callback: (e) => {
-        if (e.status === "progress" && e.total) {
-          files[e.file] = [e.loaded, e.total];
-          let l = 0, tt = 0; for (const k in files) { l += files[k][0]; tt += files[k][1]; }
-          onProgress && onProgress(l, tt);
+    const attempt = async (source) => {
+      t.env.allowRemoteModels = source === "remote";
+      t.env.allowLocalModels = source === "local";
+      const files = {};
+      return t.pipeline("automatic-speech-recognition", model, {
+        dtype: "q8", device: "wasm",
+        progress_callback: (e) => {
+          if (e.status === "progress" && e.total) {
+            files[e.file] = [e.loaded, e.total];
+            let l = 0, tt = 0; for (const k in files) { l += files[k][0]; tt += files[k][1]; }
+            onProgress && onProgress(l, tt);
+          }
         }
-      }
-    });
+      });
+    };
+    let p;
+    try { p = await attempt("remote"); }
+    catch (e1) {
+      try { p = await attempt("local"); }
+      catch (e2) { throw new Error("Hugging Face: " + (e1 && e1.message || e1) + " / local: " + (e2 && e2.message || e2)); }
+    }
     asr = p; return p;
   })();
   try { return await loading; }
