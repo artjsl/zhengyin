@@ -353,5 +353,10 @@
  "One-time purchase, no subscription · up to 5 devices": "Pago único, sin suscripción · hasta 5 dispositivos",
  "Buy on Gumroad": "Comprar en Gumroad",
  "Already bought? Enter your license key (in your Gumroad receipt email)": "¿Ya lo compraste? Introduce tu clave de licencia (en el correo de recibo de Gumroad)",
- "Activate": "Activar"
+ "Activate": "Activar",
+ "That unlock code isn’t valid. Use the code given in the course after purchase.": "El código de desbloqueo no es válido. Usa el código que aparece en el curso después de comprar.",
+ "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.": "<b>✓ Versión completa desbloqueada. ¡Gracias!</b> Este dispositivo seguirá desbloqueado.",
+ "<b>This unlock link isn’t valid.</b> Go back to the course and use the latest unlock link or code.": "<b>Este enlace de desbloqueo no es válido.</b> Vuelve al curso y usa el enlace o código más reciente.",
+ "Buy the full version": "Comprar la versión completa",
+ "Already bought? Enter the unlock code you received after purchase": "¿Ya lo compraste? Introduce el código de desbloqueo que recibiste después de la compra"
 }

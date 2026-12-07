@@ -353,5 +353,10 @@
  "One-time purchase, no subscription · up to 5 devices": "買い切り・サブスクなし · 最大 5 台まで",
  "Buy on Gumroad": "Gumroad で購入",
  "Already bought? Enter your license key (in your Gumroad receipt email)": "購入済みの方：ライセンスキーを入力（Gumroad の領収書メールに記載）",
- "Activate": "有効にする"
+ "Activate": "有効にする",
+ "That unlock code isn’t valid. Use the code given in the course after purchase.": "ロック解除コードが正しくありません。購入後にコース内で案内されたコードを使ってください。",
+ "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.": "<b>✓ 完全版のロックを解除しました。ありがとうございます！</b>この端末は今後も完全版のままです。",
+ "<b>This unlock link isn’t valid.</b> Go back to the course and use the latest unlock link or code.": "<b>このロック解除リンクは無効です。</b>コースに戻り、最新のリンクまたはコードを使ってください。",
+ "Buy the full version": "完全版を購入",
+ "Already bought? Enter the unlock code you received after purchase": "購入済みの方：購入後に受け取ったロック解除コードを入力"
 }

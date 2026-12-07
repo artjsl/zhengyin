@@ -353,5 +353,10 @@
  "One-time purchase, no subscription · up to 5 devices": "한 번 구매, 구독 없음 · 최대 5대",
  "Buy on Gumroad": "Gumroad에서 구매",
  "Already bought? Enter your license key (in your Gumroad receipt email)": "이미 구매하셨나요? 라이선스 키를 입력하세요(Gumroad 영수증 이메일에 있음)",
- "Activate": "활성화"
+ "Activate": "활성화",
+ "That unlock code isn’t valid. Use the code given in the course after purchase.": "잠금 해제 코드가 올바르지 않습니다. 구매 후 강의에서 안내된 코드를 사용하세요.",
+ "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.": "<b>✓ 정식판이 잠금 해제되었습니다. 감사합니다!</b> 이 기기는 계속 정식판으로 사용됩니다.",
+ "<b>This unlock link isn’t valid.</b> Go back to the course and use the latest unlock link or code.": "<b>이 잠금 해제 링크는 유효하지 않습니다.</b> 강의로 돌아가 최신 링크나 코드를 사용하세요.",
+ "Buy the full version": "정식판 구매",
+ "Already bought? Enter the unlock code you received after purchase": "이미 구매하셨나요? 구매 후 받은 잠금 해제 코드를 입력하세요"
 }
