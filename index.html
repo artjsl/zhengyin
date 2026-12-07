@@ -145,6 +145,7 @@ canvas#pitch{width:100%;height:190px;display:block;border-radius:8px;background:
 figure{margin:0;background:var(--paper);border-radius:10px;padding:10px;min-width:0}
 figure .ft{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
 figure svg{width:100%;height:auto;display:block}
+canvas.artc{width:100%;display:block;border-radius:6px}
 figcaption{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .sw{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:4px}
 .sw.ok{border-color:var(--ok)} .sw.bad{border-color:var(--bad);border-top-style:dashed}
@@ -749,33 +750,120 @@ const ANAT=`<path class="cav" d="M42,74 C52,58 60,52 80,49 C120,44 160,48 182,60
 <path class="anat" d="M200,74 C199,120 197,170 195,214"/>
 <path class="tooth" d="M49,88 L56,88 L57,93 C57,98 55,103 52,106 L49,104 Z"/>
 <path class="tooth" d="M50,108 L53,107 C56,112 57,118 57,126 L51,126 C50,120 50,114 50,108 Z"/>`;
-let svgId=0;
-function artSVG(right,wrong,opts={}){
-  svgId++;
-  let s=`<svg viewBox="0 0 230 214" role="img" aria-label="${esc(opts.aria||L("口腔剖面發音部位圖","Mouth cross-section diagram"))}">`+ANAT;
-  const sameVel=wrong&&wrong.vel===right.vel, sameLips=wrong&&wrong.lips===right.lips;
-  if(wrong){
-    s+=`<path class="tg bad" d="${tonguePath(wrong.t)}"/>`;
-    if(!sameVel)s+=`<path class="vel bad" d="${VEL[wrong.vel]}"/>`;
-    if(!sameLips)LIPS[wrong.lips].forEach(d=>s+=`<path class="lip bad" d="${d}"/>`);
-  }
-  s+=`<path class="vel" d="${VEL[right.vel]}"/>`;
-  s+=`<path class="tg${opts.neutral?" neu":""}${wrong?" ok-o":""}" d="${tonguePath(right.t)}" ${wrong?'style="fill:none"':""}/>`;
-  LIPS[right.lips].forEach(d=>s+=`<path class="lip${wrong&&!sameLips?" ok":""}" d="${d}"/>`);
+/* ---------------- 漫畫風口腔剖面圖（Canvas）Manga-style articulation diagram ----------------
+   座標沿用原本的解剖資料（臉朝左，嘴巴約在 x 30–60、y 76–134），再往上、往後延伸畫出頭髮、眼睛、耳朵。 */
+const MV={x:-8,y:-62,w:256,h:282};              // 顯示範圍（解剖座標）
+const MC={ink:"#221C28",skin:"#FCE4D4",skinShade:"#F2C6B0",flesh:"#F6D2C4",hair:"#2C3252",hairHi:"#7C89C2",
+  cavity:"#4B2533",nasal:"#DDEBFA",bone:"#F5EBD7",tongue:"#F49BAA",tongueDk:"#C8566E",tongueHi:"#FFE3E8",
+  lip:"#E58A93",tooth:"#FFFFFF",toothSh:"#DCE4F2",velum:"#E58A93",blush:"#F28C9A",eyeIris:"#3A3F6E"};
+let MSEQ=0;const MQ=new Map();
+function mangaTone(ctx,color,step,r){                // 網點（screentone）
+  const c=document.createElement("canvas");c.width=c.height=step;const g=c.getContext("2d");
+  g.fillStyle=color;g.beginPath();g.arc(step/2,step/2,r,0,7);g.fill();return ctx.createPattern(c,"repeat");
+}
+const P=d=>new Path2D(d);
+const SKIN_PATH="M62,6 C59,-6 58,-16 60,-26 C62,-44 68,-62 80,-78 C102,-104 152,-114 190,-98 C226,-82 246,-46 243,-8 C241,24 229,48 214,64 C206,74 203,94 206,122 L210,240 L96,240 L92,190 "+
+  "C76,178 62,176 52,170 C40,162 38,146 44,134 C38,131 33,125 34,117 C35,110 42,108 49,110 L49,97 C44,99 38,99 34,95 C32,88 36,80 42,76 C36,75 28,74 26,69 C24,63 32,60 40,52 C50,40 58,24 62,6 Z";
+const HAIR_PATH="M56,-34 C58,-52 66,-68 80,-82 C104,-110 160,-122 200,-100 C238,-80 254,-42 248,-2 C245,22 236,44 222,62 C226,36 228,10 218,-10 C206,-30 182,-42 152,-46 C122,-48 100,-40 86,-32 C76,-27 66,-30 56,-34 Z";
+const CAVITY_PATH="M50,100 L57,90 C59,86 62,84 68,82 C90,76 120,74 148,77 C165,80 182,86 199,82 L197,240 L150,240 L150,158 C118,156 82,146 57,128 L50,110 Z";
+function artSVG(right,wrong,opts={}){              // 名稱沿用：回傳 canvas 佔位，之後由 hydrateArt() 畫出
+  const id="m"+(++MSEQ);MQ.set(id,{right,wrong,opts});
+  return `<canvas class="artc" data-art="${id}" role="img" aria-label="${esc(opts.aria||L("口腔剖面發音部位圖","Mouth cross-section diagram"))}"></canvas>`;
+}
+function hydrateArt(root){
+  (root||document).querySelectorAll("canvas.artc").forEach(cv=>{
+    const spec=MQ.get(cv.dataset.art);if(!spec)return;
+    const w=cv.clientWidth||300,dpr=Math.min(3,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr);cv.height=Math.round(w*MV.h/MV.w*dpr);cv.style.height=(w*MV.h/MV.w)+"px";
+    try{drawManga(cv.getContext("2d"),cv.width/MV.w,spec.right,spec.wrong,spec.opts)}catch(e){console.error(e)}
+  });
+}
+function drawManga(ctx,s,right,wrong,opts){
+  const C=MC,ink=(w,c)=>{ctx.lineWidth=w;ctx.strokeStyle=c||C.ink;ctx.lineCap="round";ctx.lineJoin="round"};
+  ctx.setTransform(s,0,0,s,-MV.x*s,-MV.y*s);ctx.clearRect(MV.x,MV.y,MV.w,MV.h);
+  const skin=P(SKIN_PATH);
+  // 1. 皮膚與切面
+  ctx.fillStyle=C.skin;ctx.fill(skin);
+  ctx.save();ctx.clip(skin);                        // 賽璐璐陰影：後頸與下顎
+  ctx.fillStyle=C.skinShade;ctx.fill(P("M150,40 C190,46 212,60 214,64 C204,80 204,110 206,240 L170,240 C176,170 172,110 150,90 Z"));
+  ctx.fill(P("M44,134 C46,150 60,166 92,186 L96,200 C70,190 50,176 40,156 Z"));
+  ctx.restore();
+  // 2. 鼻腔（網點）
+  const nasal=P("M42,74 C52,58 60,52 80,49 C120,44 160,48 182,60 C192,66 198,74 199,82 L186,90 C172,80 160,76 148,77 C120,72 70,72 42,74 Z");
+  ctx.fillStyle=C.nasal;ctx.fill(nasal);ctx.fillStyle=mangaTone(ctx,"rgba(80,120,190,.35)",4,0.75);ctx.fill(nasal);
+  // 3. 口腔與咽喉（暗色空腔）
+  ctx.fillStyle=C.cavity;ctx.fill(P(CAVITY_PATH));
+  // 4. 硬顎骨
+  ink(6,C.bone);ctx.stroke(P("M57,88 C59,84 62,82 68,80 C90,74 120,72 148,75"));
+  ink(1.4);ctx.stroke(P("M57,90 C59,86 62,84 68,82 C90,76 120,74 148,77"));ctx.stroke(P("M57,86 C60,81 64,79 70,77 C92,71 120,69 148,72"));
+  // 5. 軟顎
+  if(wrong&&wrong.vel!==right.vel){ink(2.2,"#C4432B");ctx.setLineDash([4,3]);ctx.stroke(P(VEL[wrong.vel]));ctx.setLineDash([])}
+  ink(7.5,C.velum);ctx.stroke(P(VEL[right.vel]));ink(1.2);ctx.stroke(P(VEL[right.vel]));
+  // 6. 舌頭
+  const tg=P(tonguePath(right.t));
+  const grad=ctx.createLinearGradient(60,80,170,200);grad.addColorStop(0,"#F8B3BE");grad.addColorStop(.55,C.tongue);grad.addColorStop(1,"#E07D90");
+  ctx.fillStyle=grad;ctx.fill(tg);
+  ctx.save();ctx.clip(tg);ctx.fillStyle=mangaTone(ctx,"rgba(150,40,70,.22)",4,0.8);ctx.fillRect(110,130,90,110);ctx.restore();
+  const pts=TONGUE[right.t],dor=pts[Math.min(2,pts.length-2)];          // 光澤
+  ink(3,"rgba(255,240,244,.85)");ctx.beginPath();ctx.moveTo(dor[0]-14,dor[1]+9);ctx.quadraticCurveTo(dor[0],dor[1]+4,dor[0]+16,dor[1]+8);ctx.stroke();
+  ink(2.2,wrong?"#17866A":C.tongueDk);ctx.stroke(tg);
+  if(wrong){ink(2.2,"#C4432B");ctx.setLineDash([5,3]);ctx.stroke(P(tonguePath(wrong.t)));ctx.setLineDash([])}
+  // 7. 牙齒
+  ["M49,88 L56,88 L57,93 C57,98 55,103 52,106 L49,104 Z","M50,108 L53,107 C56,112 57,118 57,126 L51,126 C50,120 50,114 50,108 Z"].forEach(d=>{
+    const t=P(d);ctx.fillStyle=C.tooth;ctx.fill(t);ctx.save();ctx.clip(t);ctx.fillStyle=C.toothSh;ctx.fillRect(54,86,6,42);ctx.restore();ink(1.3);ctx.stroke(t)});
+  // 8. 嘴唇
+  const lips=(k,col,dash)=>LIPS[k].forEach(d=>{const p=P(d);if(dash){ink(2.2,col);ctx.setLineDash([4,3]);ctx.stroke(p);ctx.setLineDash([])}else{ink(5,col);ctx.stroke(p);ink(1.6);ctx.stroke(p)}});
+  if(wrong&&wrong.lips!==right.lips)lips(wrong.lips,"#C4432B",true);
+  lips(right.lips,C.lip,false);
+  // 9. 咽喉後壁、輪廓線（粗細變化的墨線）
+  ink(1.6);ctx.stroke(P("M200,74 C199,120 197,170 196,240"));
+  ink(2.6);ctx.stroke(P("M62,6 C58,24 50,40 40,52 C32,60 24,63 26,69 C28,74 36,75 42,76"));
+  ink(2.6);ctx.stroke(P("M44,134 C38,146 40,162 52,170 C62,176 76,178 92,190 L96,240"));
+  ink(2.2);ctx.stroke(P("M62,6 C59,-6 58,-16 60,-26 C62,-44 68,-62 80,-78"));
+  ink(2.2);ctx.stroke(P("M243,-8 C241,24 229,48 214,64 C206,74 203,94 206,122 L210,240"));
+  // 10. 頭髮（含光環高光與髮束）
+  const hair=P(HAIR_PATH);ctx.fillStyle=C.hair;ctx.fill(hair);
+  ctx.save();ctx.clip(hair);
+  ink(7,"rgba(124,137,194,.75)");ctx.beginPath();ctx.ellipse(160,-60,62,30,-.18,Math.PI*1.08,Math.PI*1.72);ctx.stroke();
+  ink(2,"rgba(200,210,245,.9)");[[120,-88,128,-74],[140,-94,146,-80],[176,-92,180,-78],[196,-84,198,-70]].forEach(([a,b,c,d])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()});
+  ctx.restore();
+  ctx.fillStyle=C.hair;[["M80,-74 L58,-26 L90,-58 Z"],["M100,-80 L80,-30 L112,-62 Z"],["M126,-84 L112,-38 L140,-66 Z"],["M226,40 L236,74 L240,30 Z"]].forEach(([d])=>ctx.fill(P(d)));
+  ink(2.2);ctx.stroke(hair);
+  // 11. 耳朵
+  const ear=P("M186,-24 C198,-32 214,-20 212,-2 C210,14 200,22 190,18 C194,8 194,-8 186,-24 Z");
+  ctx.fillStyle=C.skin;ctx.fill(ear);ctx.fillStyle=C.skinShade;ctx.fill(P("M194,-14 C202,-16 206,-6 202,4 C200,8 197,8 196,4 C198,-2 198,-8 194,-14 Z"));
+  ink(1.8);ctx.stroke(ear);ink(1.1);ctx.stroke(P("M196,-16 C204,-14 206,-4 202,6"));
+  // 12. 眼睛、眉毛、臉頰紅暈
+  ink(3.2);ctx.beginPath();ctx.moveTo(68,-27);ctx.quadraticCurveTo(80,-32,94,-24);ctx.stroke();        // 上眼線
+  ink(1.8);ctx.beginPath();ctx.moveTo(68,-27);ctx.lineTo(63,-31);ctx.moveTo(70,-28);ctx.lineTo(66,-34);ctx.stroke();  // 睫毛
+  ctx.fillStyle=C.eyeIris;ctx.beginPath();ctx.ellipse(76,-18,4.2,7.5,0,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(77.5,-21.5,1.9,0,7);ctx.fill();ctx.beginPath();ctx.arc(75,-14,.9,0,7);ctx.fill();
+  ink(1.3);ctx.beginPath();ctx.moveTo(72,-9);ctx.quadraticCurveTo(80,-7,88,-11);ctx.stroke();          // 下眼線
+  ink(3,C.hair);ctx.beginPath();ctx.moveTo(64,-42);ctx.quadraticCurveTo(80,-47,98,-41);ctx.stroke();    // 眉毛
+  ink(1.4,C.blush);[[84,4],[90,3],[96,2]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y+6);ctx.lineTo(x+4,y);ctx.stroke()});
+  ctx.fillStyle="rgba(242,140,154,.28)";ctx.beginPath();ctx.ellipse(90,6,12,6,0,0,7);ctx.fill();
+  // 13. 氣流
   if(opts.flow){
-    if(right.flow==="nasal")s+=`<path class="flow" d="M188,140 C192,96 182,64 120,58 C82,55 52,62 22,68"/><polygon class="flowh" points="16,69 24,64 24,73"/>`;
-    else s+=`<path class="flow" d="M188,140 C186,104 160,92 112,90 C80,90 52,98 22,100"/><polygon class="flowh" points="16,100 24,96 24,105"/>`;
-    if(right.flow==="lateral")s+=`<text class="an k" x="${LANG!=="zh"?84:96}" y="140">${L("氣流從舌頭兩側流出","air flows around the tongue sides")}</text>`;
-    if(right.flow==="nasal")s+=`<text class="an k" x="${LANG!=="zh"?86:92}" y="40">${L("氣流經鼻腔","air through the nose")}</text>`;
+    const fp=right.flow==="nasal"?"M188,140 C192,96 182,64 120,58 C82,55 52,62 22,68":"M188,140 C186,104 160,92 112,90 C80,90 52,98 22,100";
+    ink(2,"#5B8DEF");ctx.setLineDash([3,4]);ctx.stroke(P(fp));ctx.setLineDash([]);
+    const end=right.flow==="nasal"?[16,69]:[16,100];ctx.fillStyle="#5B8DEF";ctx.beginPath();ctx.moveTo(end[0],end[1]);ctx.lineTo(end[0]+9,end[1]-5);ctx.lineTo(end[0]+9,end[1]+5);ctx.closePath();ctx.fill();
+    ink(1.4,"#5B8DEF");[[6,end[1]-8,0,end[1]-10],[4,end[1],-4,end[1]],[6,end[1]+8,0,end[1]+10]].forEach(([a,b,c,d])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()});
   }
+  // 14. 接觸點＋集中線
+  const mark=(c,col,burst)=>{if(!c)return;
+    if(burst){ink(1.3,col);for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(c[0]+Math.cos(a)*7.5,c[1]+Math.sin(a)*7.5);ctx.lineTo(c[0]+Math.cos(a)*(i%2?11:13),c[1]+Math.sin(a)*(i%2?11:13));ctx.stroke()}}
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(c[0],c[1],5,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(c[0],c[1],3.6,0,7);ctx.fill();};
+  if(wrong&&wrong.c&&(!right.c||wrong.c.join()!==right.c.join()))mark(wrong.c,"#C4432B",false);
+  mark(right.c,"#17866A",true);
+  // 15. 標籤
+  const label=(t,x,y,bold)=>{ctx.font=(bold?"700 ":"500 ")+"8px "+(css("--f-body")||"sans-serif");ctx.lineWidth=3;ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineJoin="round";ctx.strokeText(t,x,y);ctx.fillStyle=C.ink;ctx.fillText(t,x,y)};
+  if(opts.flow&&right.flow==="lateral")label(L("氣流從舌頭兩側流出","air flows around the tongue sides"),LANG!=="zh"?70:84,150,true);
+  if(opts.flow&&right.flow==="nasal")label(L("氣流經鼻腔","air through the nose"),LANG!=="zh"?96:104,40,true);
   if(opts.labels){
-    const LB=LANG!=="zh"?[["nasal cavity",108,56],["gum ridge",40,70,61,86],["hard palate",84,72],["soft palate",150,72,163,82],["tip",62,124],["blade",98,124],["back",146,146],["throat",201,150],["upper lip",0,86],["lower lip",0,124]].map(([t,...r])=>[tx(t),...r])
-      :[["鼻腔",122,56],["齒齦",50,70,61,86],["硬顎",92,72],["軟顎",160,72,163,82],["舌尖",62,124],["舌面",98,124],["舌根",146,146],["咽",204,150],["上唇",4,86],["下唇",4,124]].map(([t,...r])=>[zhS(t),...r]);
-    LB.forEach(([t,x,y,lx,ly])=>{if(lx)s+=`<path class="lead" d="M${x+8},${y+2} L${lx},${ly}"/>`;s+=`<text class="an" x="${x}" y="${y}">${t}</text>`});
+    const LB=LANG!=="zh"?[["nasal cavity",108,57],["gum ridge",36,68,61,86],["hard palate",88,71],["soft palate",150,71,163,82],["tip",62,124],["blade",98,124],["back",146,146],["throat",201,160],["upper lip",-4,86],["lower lip",-4,124]].map(([t,...r])=>[tx(t),...r])
+      :[["鼻腔",122,57],["齒齦",46,68,61,86],["硬顎",94,71],["軟顎",160,71,163,82],["舌尖",62,124],["舌面",98,124],["舌根",146,146],["咽",204,160],["上唇",0,86],["下唇",0,124]].map(([t,...r])=>[zhS(t),...r]);
+    LB.forEach(([t,x,y,lx,ly])=>{if(lx){ink(.7,"#5A6775");ctx.beginPath();ctx.moveTo(x+8,y+2);ctx.lineTo(lx,ly);ctx.stroke()}label(t,x,y,false)});
   }
-  if(wrong&&wrong.c&&(!right.c||wrong.c.join()!==right.c.join()))s+=`<circle class="dot bad" cx="${wrong.c[0]}" cy="${wrong.c[1]}" r="4"/>`;
-  if(right.c)s+=`<circle class="halo" cx="${right.c[0]}" cy="${right.c[1]}" r="6"/><circle class="dot" cx="${right.c[0]}" cy="${right.c[1]}" r="4.5"/>`;
-  return s+"</svg>";
 }
 /* 聲調五度圖 */
 const TT={1:[[0,5],[1,5]],2:[[0,3],[1,5]],3:[[0,2],[.45,1],[1,4]],4:[[0,5],[1,1]],0:[[0,3],[1,2.6]]};
@@ -877,7 +965,7 @@ function renderResult(res,heard,isSample,noStats){
   const dx=$("#dx");
   if(!res.T.length){dx.innerHTML="";return}
   if(!res.errors.length){dx.innerHTML=`<div class="allgood">${L("✓ 每個音節都被正確辨識，發音標準！可以換下一題或試試綜合句子。","✓ Every syllable was recognized correctly. Well done! Try the next word or a full sentence.")}</div>`;return}
-  dx.innerHTML=res.errors.slice(0,8).map(errorCard).join("");
+  dx.innerHTML=res.errors.slice(0,8).map(errorCard).join("");hydrateArt(dx);
   if(!isSample&&!noStats)recordStats(res.errors);
 }
 function accTag(rule){
@@ -1104,7 +1192,7 @@ function drawPitch(pts,dur,msg){
   g.fillStyle=css("--ink");
   P.pts.forEach(p=>{if(p.f&&p.t>=t0&&p.t<=t1&&p.f>=lo&&p.f<=hi){g.beginPath();g.arc(X(p.t),Y(p.f),1.8,0,7);g.fill()}});
 }
-window.addEventListener("resize",()=>drawPitch());
+let rzT=0;window.addEventListener("resize",()=>{drawPitch();clearTimeout(rzT);rzT=setTimeout(()=>hydrateArt(),150)});
 
 /* ---------------- 手機內建模型（Whisper）---------------- */
 /* 模型與程式庫都放在本站（GitHub Pages）：whisper-worker.js、asr.js、vendor/、models/ */
