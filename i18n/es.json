@@ -358,5 +358,11 @@
  "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.": "<b>✓ Versión completa desbloqueada. ¡Gracias!</b> Este dispositivo seguirá desbloqueado.",
  "<b>This unlock link isn’t valid.</b> Go back to the course and use the latest unlock link or code.": "<b>Este enlace de desbloqueo no es válido.</b> Vuelve al curso y usa el enlace o código más reciente.",
  "Buy the full version": "Comprar la versión completa",
- "Already bought? Enter the unlock code you received after purchase": "¿Ya lo compraste? Introduce el código de desbloqueo que recibiste después de la compra"
+ "Already bought? Enter the unlock code you received after purchase": "¿Ya lo compraste? Introduce el código de desbloqueo que recibiste después de la compra",
+ "<b>You’re in an app’s built-in browser.</b> Recording may not work here, and unlocking won’t carry over to Safari or Chrome. Tap “⋯” or the share button and choose “Open in browser” (Safari or Chrome).": "<b>Estás en el navegador integrado de una app.</b> Puede que aquí no funcione la grabación, y el desbloqueo no pasará a Safari ni a Chrome. Toca “⋯” o el botón de compartir y elige “Abrir en el navegador” (Safari o Chrome).",
+ "Copy link": "Copiar enlace",
+ "Copied — paste it into Safari or Chrome": "Copiado: pégalo en Safari o Chrome",
+ "<b>Open this page in Safari or Chrome first, then unlock.</b> Unlocking inside an app’s built-in browser won’t carry over to Safari or Chrome.": "<b>Abre primero esta página en Safari o Chrome y luego desbloquéala.</b> Si la desbloqueas en el navegador integrado de una app, no pasará a Safari ni a Chrome.",
+ "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.<br>Tip: <b>bookmark</b> this page or <b>add it to your home screen</b> now, so you can come straight back to practise.": "<b>✓ Versión completa desbloqueada. ¡Gracias!</b> Este dispositivo seguirá desbloqueado.<br>Consejo: <b>guarda esta página en marcadores</b> o <b>añádela a la pantalla de inicio</b> ahora para volver a practicar con un toque.",
+ "<b>✓ Full version unlocked. Thank you!</b> Tip: <b>bookmark</b> this page or <b>add it to your home screen</b> now, so you can come straight back to practise.": "<b>✓ Versión completa desbloqueada. ¡Gracias!</b> Consejo: <b>guarda esta página en marcadores</b> o <b>añádela a la pantalla de inicio</b> ahora para volver a practicar con un toque."
 }

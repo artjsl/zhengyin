@@ -358,5 +358,11 @@
  "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.": "<b>✓ 完全版のロックを解除しました。ありがとうございます！</b>この端末は今後も完全版のままです。",
  "<b>This unlock link isn’t valid.</b> Go back to the course and use the latest unlock link or code.": "<b>このロック解除リンクは無効です。</b>コースに戻り、最新のリンクまたはコードを使ってください。",
  "Buy the full version": "完全版を購入",
- "Already bought? Enter the unlock code you received after purchase": "購入済みの方：購入後に受け取ったロック解除コードを入力"
+ "Already bought? Enter the unlock code you received after purchase": "購入済みの方：購入後に受け取ったロック解除コードを入力",
+ "<b>You’re in an app’s built-in browser.</b> Recording may not work here, and unlocking won’t carry over to Safari or Chrome. Tap “⋯” or the share button and choose “Open in browser” (Safari or Chrome).": "<b>アプリ内ブラウザで開いています。</b>ここでは録音できないことがあり、ロック解除も Safari／Chrome には引き継がれません。右上の「⋯」または共有ボタンから「ブラウザで開く」（Safari または Chrome）を選んでください。",
+ "Copy link": "リンクをコピー",
+ "Copied — paste it into Safari or Chrome": "コピーしました。Safari／Chrome に貼り付けてください",
+ "<b>Open this page in Safari or Chrome first, then unlock.</b> Unlocking inside an app’s built-in browser won’t carry over to Safari or Chrome.": "<b>先に Safari または Chrome でこのページを開いてから、ロックを解除してください。</b>アプリ内ブラウザで解除しても、Safari／Chrome には引き継がれません。",
+ "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.<br>Tip: <b>bookmark</b> this page or <b>add it to your home screen</b> now, so you can come straight back to practise.": "<b>✓ 完全版のロックを解除しました。ありがとうございます！</b>この端末では今後も完全版のままです。<br>おすすめ：今このページを<b>ブックマーク</b>するか<b>ホーム画面に追加</b>しておくと、すぐに練習を再開できます。",
+ "<b>✓ Full version unlocked. Thank you!</b> Tip: <b>bookmark</b> this page or <b>add it to your home screen</b> now, so you can come straight back to practise.": "<b>✓ 完全版のロックを解除しました。ありがとうございます！</b>おすすめ：今このページを<b>ブックマーク</b>するか<b>ホーム画面に追加</b>しておくと、すぐに練習を再開できます。"
 }

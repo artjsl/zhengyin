@@ -358,5 +358,11 @@
  "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.": "<b>✓ 정식판이 잠금 해제되었습니다. 감사합니다!</b> 이 기기는 계속 정식판으로 사용됩니다.",
  "<b>This unlock link isn’t valid.</b> Go back to the course and use the latest unlock link or code.": "<b>이 잠금 해제 링크는 유효하지 않습니다.</b> 강의로 돌아가 최신 링크나 코드를 사용하세요.",
  "Buy the full version": "정식판 구매",
- "Already bought? Enter the unlock code you received after purchase": "이미 구매하셨나요? 구매 후 받은 잠금 해제 코드를 입력하세요"
+ "Already bought? Enter the unlock code you received after purchase": "이미 구매하셨나요? 구매 후 받은 잠금 해제 코드를 입력하세요",
+ "<b>You’re in an app’s built-in browser.</b> Recording may not work here, and unlocking won’t carry over to Safari or Chrome. Tap “⋯” or the share button and choose “Open in browser” (Safari or Chrome).": "<b>앱 내장 브라우저에서 열려 있습니다.</b> 여기서는 녹음이 안 될 수 있고, 잠금 해제도 Safari／Chrome으로 이어지지 않습니다. 오른쪽 위의 “⋯” 또는 공유 버튼을 눌러 “브라우저로 열기”(Safari 또는 Chrome)를 선택하세요.",
+ "Copy link": "링크 복사",
+ "Copied — paste it into Safari or Chrome": "복사했습니다. Safari／Chrome에 붙여 넣으세요",
+ "<b>Open this page in Safari or Chrome first, then unlock.</b> Unlocking inside an app’s built-in browser won’t carry over to Safari or Chrome.": "<b>먼저 Safari 또는 Chrome에서 이 페이지를 연 다음 잠금을 해제하세요.</b> 앱 내장 브라우저에서 해제하면 Safari／Chrome으로 이어지지 않습니다.",
+ "<b>✓ Full version unlocked. Thank you!</b> This device will stay unlocked.<br>Tip: <b>bookmark</b> this page or <b>add it to your home screen</b> now, so you can come straight back to practise.": "<b>✓ 정식 버전이 잠금 해제되었습니다. 감사합니다!</b> 이 기기에서는 앞으로도 정식 버전으로 열립니다.<br>추천: 지금 이 페이지를 <b>북마크</b>하거나 <b>홈 화면에 추가</b>해 두면 바로 연습을 이어갈 수 있습니다.",
+ "<b>✓ Full version unlocked. Thank you!</b> Tip: <b>bookmark</b> this page or <b>add it to your home screen</b> now, so you can come straight back to practise.": "<b>✓ 정식 버전이 잠금 해제되었습니다. 감사합니다!</b> 추천: 지금 이 페이지를 <b>북마크</b>하거나 <b>홈 화면에 추가</b>해 두면 바로 연습을 이어갈 수 있습니다."
 }
